@@ -12,6 +12,7 @@ define(['jquery', 'storage'], function($, Storage) {
             this.watchNameInputInterval = setInterval(this.toggleButton.bind(this), 100);
             this.$playButton = $('.play'),
             this.$playDiv = $('.play div');
+            this.selectedClass = "warrior";
         },
         
         setGame: function(game) {
@@ -87,15 +88,16 @@ define(['jquery', 'storage'], function($, Storage) {
             
             if(username && !this.game.started) {
                 var optionsSet = false,
-                    config = this.config;
+                    config = this.config,
+                    playerClass = this.selectedClass || "warrior";
 
                 //>>includeStart("devHost", pragmas.devHost);
                 if(config.local) {
                     log.debug("Starting game with local dev config.");
-                    this.game.setServerOptions(config.local.host, config.local.port, username);
+                    this.game.setServerOptions(config.local.host, config.local.port, username, playerClass);
                 } else {
                     log.debug("Starting game with default dev config.");
-                    this.game.setServerOptions(config.dev.host, config.dev.port, username);
+                    this.game.setServerOptions(config.dev.host, config.dev.port, username, playerClass);
                 }
                 optionsSet = true;
                 //>>includeEnd("devHost");
@@ -103,7 +105,7 @@ define(['jquery', 'storage'], function($, Storage) {
                 //>>includeStart("prodHost", pragmas.prodHost);
                 if(!optionsSet) {
                     log.debug("Starting game with build config.");
-                    this.game.setServerOptions(config.build.host, config.build.port, username);
+                    this.game.setServerOptions(config.build.host, config.build.port, username, playerClass);
                 }
                 //>>includeEnd("prodHost");
 
