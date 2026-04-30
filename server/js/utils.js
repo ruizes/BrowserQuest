@@ -1,68 +1,68 @@
 
 var Utils = {},
-    sanitizer = require('sanitizer'),
     Types = require("../../shared/js/gametypes");
 
 module.exports = Utils;
 
 Utils.sanitize = function(string) {
-    // Strip unsafe tags, then escape as html entities.
-    return sanitizer.escape(sanitizer.sanitize(string));
+    if(typeof string !== 'string') {
+        return '';
+    }
+    var sanitized = string
+        .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+        .replace(/<[^>]*>/g, '');
+    
+    return sanitized
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
 };
 
 Utils.random = function(range) {
     return Math.floor(Math.random() * range);
 };
 
-Utils.randomRange = function(min, max) {
-    return min + (Math.random() * (max - min));
-};
-
 Utils.randomInt = function(min, max) {
-    return min + Math.floor(Math.random() * (max - min + 1));
+    return Math.floor(Math.random() * (max - min + 1)) + min;
 };
 
-Utils.clamp = function(min, max, value) {
-    if(value < min) {
-        return min;
-    } else if(value > max) {
-        return max;
-    } else {
-        return value;
-    }
+Utils.randomPosition = function(pos, radius) {
+    return pos + Utils.random(radius * 2) - radius;
 };
 
 Utils.randomOrientation = function() {
-    var o, r = Utils.random(4);
-    
-    if(r === 0)
-        o = Types.Orientations.LEFT;
-    if(r === 1)
-        o = Types.Orientations.RIGHT;
-    if(r === 2)
-        o = Types.Orientations.UP;
-    if(r === 3)
-        o = Types.Orientations.DOWN;
-    
-    return o;
+    return Utils.random(4);
 };
 
-Utils.Mixin = function(target, source) {
-  if (source) {
-    for (var key, keys = Object.keys(source), l = keys.length; l--; ) {
-      key = keys[l];
-
-      if (source.hasOwnProperty(key)) {
-        target[key] = source[key];
-      }
+Utils.oppositeOrientation = function(orientation) {
+    var opposite = orientation;
+    switch(orientation) {
+        case Types.Orientations.LEFT:
+            opposite = Types.Orientations.RIGHT;
+            break;
+        case Types.Orientations.UP:
+            opposite = Types.Orientations.DOWN;
+            break;
+        case Types.Orientations.RIGHT:
+            opposite = Types.Orientations.LEFT;
+            break;
+        case Types.Orientations.DOWN:
+            opposite = Types.Orientations.UP;
+            break;
     }
-  }
-  return target;
+    return opposite;
 };
 
-Utils.distanceTo = function(x, y, x2, y2) {
-    var distX = Math.abs(x - x2);
-    var distY = Math.abs(y - y2);
+Utils.randomSpawn = function(spawns) {
+    var nbSpawns = spawns.length;
+    return spawns[Utils.random(nbSpawns)];
+};
+
+Utils.distanceTo = function(entity, otherEntity) {
+    var distX = Math.abs(entity.gridX - otherEntity.gridX),
+        distY = Math.abs(entity.gridY - otherEntity.gridY);
 
     return (distX > distY) ? distX : distY;
 };

@@ -1,6 +1,5 @@
 
-var cls = require('./lib/class')
-    path = require('path'),
+var cls = require('./lib/class'),
     fs = require('fs'),
     _ = require('underscore'),
     Utils = require('./utils'),
@@ -12,17 +11,13 @@ module.exports = Map = cls.Class.extend({
     
     	this.isLoaded = false;
     
-    	path.exists(filepath, function(exists) {
-            if(!exists) {
-                log.error(filepath + " doesn't exist.");
+        fs.readFile(filepath, function(err, file) {
+            if(err) {
+                log.error(filepath + " doesn't exist or cannot be read: " + err);
                 return;
             }
-        
-            fs.readFile(filepath, function(err, file) {
-                var json = JSON.parse(file.toString());
-            
-                self.initMap(json);
-            });
+            var json = JSON.parse(file.toString());
+            self.initMap(json);
         });
     },
 
