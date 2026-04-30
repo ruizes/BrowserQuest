@@ -177,9 +177,7 @@ define(['jquery', 'app'], function($, App) {
     		game.setStorage(app.storage);
     		app.setGame(game);
     		
-    		if(app.isDesktop && app.supportsWorkers) {
-    		    game.loadMap();
-    		}
+    		game.loadMap();
 	
     		game.onGameStart(function() {
                 app.initEquipmentIcons();
