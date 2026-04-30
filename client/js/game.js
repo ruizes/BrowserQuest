@@ -1,7 +1,7 @@
 
 define(['infomanager', 'bubble', 'renderer', 'map', 'animation', 'sprite', 'tile',
         'warrior', 'gameclient', 'audio', 'updater', 'transition', 'pathfinder',
-        'item', 'mob', 'npc', 'player', 'character', 'chest', 'mobs', 'exceptions', 'config', '../../shared/js/gametypes'],
+        'item', 'mob', 'npc', 'player', 'character', 'chest', 'mobs', 'exceptions', 'config', 'gametypes'],
 function(InfoManager, BubbleManager, Renderer, Map, Animation, Sprite, AnimatedTile,
          Warrior, GameClient, AudioManager, Updater, Transition, Pathfinder,
          Item, Mob, Npc, Player, Character, Chest, Mobs, Exceptions, config) {
@@ -712,23 +712,19 @@ function(InfoManager, BubbleManager, Renderer, Map, Animation, Sprite, AnimatedT
 
         connect: function(started_callback) {
             var self = this,
-                connecting = false; // always in dispatcher mode in the build version
+                connecting = false;
     
             this.client = new GameClient(this.host, this.port);
             
-            //>>excludeStart("prodHost", pragmas.prodHost);
-            var config = this.app.config.local || this.app.config.dev;
+            var config = this.app.config.local || this.app.config.dev || this.app.config.build;
             if(config) {
-                this.client.connect(config.dispatcher); // false if the client connects directly to a game server
+                this.client.connect(config.dispatcher || false);
                 connecting = true;
             }
-            //>>excludeEnd("prodHost");
             
-            //>>includeStart("prodHost", pragmas.prodHost);
             if(!connecting) {
-                this.client.connect(true); // always use the dispatcher in production
+                this.client.connect(true);
             }
-            //>>includeEnd("prodHost");
             
             this.client.onDispatched(function(host, port) {
                 log.debug("Dispatched to game server "+host+ ":"+port);
@@ -765,7 +761,7 @@ function(InfoManager, BubbleManager, Renderer, Map, Animation, Sprite, AnimatedT
                 }
             });
         
-            this.client.onWelcome(function(id, name, x, y, hp) {
+            this.client.onWelcome(function(id, name, x, y, hp, level, exp, expToNext, mana, maxMana) {
                 log.info("Received player ID from server : "+ id);
                 self.player.id = id;
                 self.playerId = id;
@@ -774,6 +770,13 @@ function(InfoManager, BubbleManager, Renderer, Map, Animation, Sprite, AnimatedT
                 self.player.name = name;
                 self.player.setGridPosition(x, y);
                 self.player.setMaxHitPoints(hp);
+                
+                // Initialize level system
+                self.player.setLevel(level || 1);
+                self.player.setExperience(exp || 0);
+                self.player.setExpToNextLevel(expToNext || 100);
+                self.player.setMaxMana(maxMana || 50);
+                self.player.setMana(mana || 50);
             
                 self.updateBars();
                 self.resetCamera();
@@ -1410,6 +1413,60 @@ function(InfoManager, BubbleManager, Renderer, Map, Animation, Sprite, AnimatedT
                 self.client.onPlayerChangeMaxHitPoints(function(hp) {
                     self.player.maxHitPoints = hp;
                     self.player.hitPoints = hp;
+                    self.updateBars();
+                });
+                
+                self.client.onPlayerExpUpdate(function(exp, expToNext) {
+                    self.player.setExperience(exp);
+                    self.player.setExpToNextLevel(expToNext);
+                    self.updateBars();
+                });
+                
+                self.client.onPlayerLevelUp(function(level, maxHp, mana, maxMana) {
+                    self.player.setLevel(level);
+                    self.player.maxHitPoints = maxHp;
+                    self.player.hitPoints = maxHp;
+                    self.player.setMaxMana(maxMana);
+                    self.player.setMana(mana);
+                    self.updateBars();
+                    self.showNotification("恭喜！升级到 " + level + " 级！");
+                    
+                    // Check for new skills
+                    var allSkills = [Types.Skills.FIREBALL, Types.Skills.ICEBOLT];
+                    for(var i = 0; i < allSkills.length; i++) {
+                        var skillKind = allSkills[i];
+                        var requiredLevel = Types.getSkillRequiredLevel(skillKind);
+                        if(level >= requiredLevel && !self.player.hasSkill(skillKind)) {
+                            self.player.learnSkill(skillKind);
+                            self.showNotification("学会了新技能：" + Types.getSkillDisplayName(skillKind));
+                        }
+                    }
+                });
+                
+                self.client.onPlayerSkillLearn(function(skillKind) {
+                    self.player.learnSkill(skillKind);
+                    self.showNotification("学会了新技能：" + Types.getSkillDisplayName(skillKind));
+                    if(self.playerskilllearn_callback) {
+                        self.playerskilllearn_callback(skillKind);
+                    }
+                });
+                
+                self.client.onPlayerSkillUse(function(playerId, targetId, skillKind, damage) {
+                    var player = self.getEntityById(playerId);
+                    var target = self.getEntityById(targetId);
+                    
+                    if(player && target) {
+                        self.infoManager.addDamageInfo("-" + damage, target.x, target.y - 15, "received");
+                        
+                        if(damage > 0 && target.hitPoints > 0) {
+                            target.hurt();
+                        }
+                    }
+                });
+                
+                self.client.onPlayerSkillCooldown(function(skillKind, cooldown, mana, maxMana) {
+                    self.player.setMana(mana);
+                    self.player.setMaxMana(maxMana);
                     self.updateBars();
                 });
             
@@ -2289,6 +2346,10 @@ function(InfoManager, BubbleManager, Renderer, Map, Animation, Sprite, AnimatedT
             this.invincible_callback = callback
         },
     
+        onPlayerSkillLearn: function(callback) {
+            this.playerskilllearn_callback = callback;
+        },
+    
         resize: function() {
             var x = this.camera.x,
                 y = this.camera.y,
@@ -2305,6 +2366,33 @@ function(InfoManager, BubbleManager, Renderer, Map, Animation, Sprite, AnimatedT
         updateBars: function() {
             if(this.player && this.playerhp_callback) {
                 this.playerhp_callback(this.player.hitPoints, this.player.maxHitPoints);
+            }
+            if(this.player && this.playerexp_callback) {
+                this.playerexp_callback(
+                    this.player.getExperience(), 
+                    this.player.getExpToNextLevel(),
+                    this.player.getLevel()
+                );
+            }
+            if(this.player && this.playermana_callback) {
+                this.playermana_callback(
+                    this.player.getMana(),
+                    this.player.getMaxMana()
+                );
+            }
+        },
+        
+        onPlayerExpChange: function(callback) {
+            this.playerexp_callback = callback;
+        },
+        
+        onPlayerManaChange: function(callback) {
+            this.playermana_callback = callback;
+        },
+        
+        useSkill: function(skillKind, target) {
+            if(this.player && this.player.canUseSkill(skillKind) && target) {
+                this.client.sendSkillUse(skillKind, target.id);
             }
         },
     

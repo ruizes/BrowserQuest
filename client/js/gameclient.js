@@ -31,6 +31,11 @@ define(['player', 'entityfactory', 'lib/bison'], function(Player, EntityFactory,
             this.handlers[Types.Messages.KILL] = this.receiveKill;
             this.handlers[Types.Messages.HP] = this.receiveHitPoints;
             this.handlers[Types.Messages.BLINK] = this.receiveBlink;
+            this.handlers[Types.Messages.EXP_UPDATE] = this.receiveExpUpdate;
+            this.handlers[Types.Messages.LEVEL_UP] = this.receiveLevelUp;
+            this.handlers[Types.Messages.SKILL_LEARN] = this.receiveSkillLearn;
+            this.handlers[Types.Messages.SKILL_USE] = this.receiveSkillUse;
+            this.handlers[Types.Messages.SKILL_COOLDOWN] = this.receiveSkillCooldown;
         
             this.useBison = false;
             this.enable();
@@ -166,10 +171,15 @@ define(['player', 'entityfactory', 'lib/bison'], function(Player, EntityFactory,
                 name = data[2],
                 x = data[3],
                 y = data[4],
-                hp = data[5];
+                hp = data[5],
+                level = data[6],
+                exp = data[7],
+                expToNext = data[8],
+                mana = data[9],
+                maxMana = data[10];
         
             if(this.welcome_callback) {
-                this.welcome_callback(id, name, x, y, hp);
+                this.welcome_callback(id, name, x, y, hp, level, exp, expToNext, mana, maxMana);
             }
         },
     
@@ -372,6 +382,56 @@ define(['player', 'entityfactory', 'lib/bison'], function(Player, EntityFactory,
             }
         },
         
+        receiveExpUpdate: function(data) {
+            var exp = data[1],
+                expToNext = data[2];
+        
+            if(this.expupdate_callback) {
+                this.expupdate_callback(exp, expToNext);
+            }
+        },
+        
+        receiveLevelUp: function(data) {
+            var level = data[1],
+                maxHp = data[2],
+                mana = data[3],
+                maxMana = data[4];
+        
+            if(this.levelup_callback) {
+                this.levelup_callback(level, maxHp, mana, maxMana);
+            }
+        },
+        
+        receiveSkillLearn: function(data) {
+            var skillKind = data[1];
+        
+            if(this.skilllearn_callback) {
+                this.skilllearn_callback(skillKind);
+            }
+        },
+        
+        receiveSkillUse: function(data) {
+            var playerId = data[1],
+                targetId = data[2],
+                skillKind = data[3],
+                damage = data[4];
+        
+            if(this.skilluse_callback) {
+                this.skilluse_callback(playerId, targetId, skillKind, damage);
+            }
+        },
+        
+        receiveSkillCooldown: function(data) {
+            var skillKind = data[1],
+                cooldown = data[2],
+                mana = data[3],
+                maxMana = data[4];
+        
+            if(this.skillcooldown_callback) {
+                this.skillcooldown_callback(skillKind, cooldown, mana, maxMana);
+            }
+        },
+        
         onDispatched: function(callback) {
             this.dispatched_callback = callback;
         },
@@ -463,6 +523,26 @@ define(['player', 'entityfactory', 'lib/bison'], function(Player, EntityFactory,
         onItemBlink: function(callback) {
             this.blink_callback = callback;
         },
+        
+        onPlayerExpUpdate: function(callback) {
+            this.expupdate_callback = callback;
+        },
+        
+        onPlayerLevelUp: function(callback) {
+            this.levelup_callback = callback;
+        },
+        
+        onPlayerSkillLearn: function(callback) {
+            this.skilllearn_callback = callback;
+        },
+        
+        onPlayerSkillUse: function(callback) {
+            this.skilluse_callback = callback;
+        },
+        
+        onPlayerSkillCooldown: function(callback) {
+            this.skillcooldown_callback = callback;
+        },
 
         sendHello: function(player) {
             this.sendMessage([Types.Messages.HELLO,
@@ -537,6 +617,17 @@ define(['player', 'entityfactory', 'lib/bison'], function(Player, EntityFactory,
         sendCheck: function(id) {
             this.sendMessage([Types.Messages.CHECK,
                               id]);
+        },
+        
+        sendSkillUse: function(skillKind, targetId) {
+            this.sendMessage([Types.Messages.SKILL_USE,
+                              skillKind,
+                              targetId]);
+        },
+        
+        sendSkillLearn: function(skillKind) {
+            this.sendMessage([Types.Messages.SKILL_LEARN,
+                              skillKind]);
         }
     });
     

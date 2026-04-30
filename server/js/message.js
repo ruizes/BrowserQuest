@@ -208,3 +208,31 @@ Messages.Blink = Message.extend({
                 this.item.id];
     }
 });
+
+Messages.LevelUp = Message.extend({
+    init: function(player) {
+        this.playerId = player.id;
+        this.level = player.getLevel();
+    },
+    serialize: function() {
+        return [Types.Messages.LEVEL_UP,
+                this.playerId,
+                this.level];
+    }
+});
+
+Messages.SkillUse = Message.extend({
+    init: function(player, target, skillKind, damage) {
+        this.playerId = player.id;
+        this.targetId = target.id;
+        this.skillKind = skillKind;
+        this.damage = damage;
+    },
+    serialize: function() {
+        return [Types.Messages.SKILL_USE,
+                this.playerId,
+                this.targetId,
+                this.skillKind,
+                this.damage];
+    }
+});

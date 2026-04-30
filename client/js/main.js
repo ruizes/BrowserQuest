@@ -177,9 +177,7 @@ define(['jquery', 'app'], function($, App) {
     		game.setStorage(app.storage);
     		app.setGame(game);
     		
-    		if(app.isDesktop && app.supportsWorkers) {
-    		    game.loadMap();
-    		}
+    		game.loadMap();
 	
     		game.onGameStart(function() {
                 app.initEquipmentIcons();
@@ -199,6 +197,10 @@ define(['jquery', 'app'], function($, App) {
 	
     		game.onPlayerEquipmentChange(function() {
     		    app.initEquipmentIcons();
+    		});
+    		
+    		game.onPlayerSkillLearn(function(skillKind) {
+    		    app.updateSkillSlots();
     		});
 	
     		game.onPlayerInvincible(function() {
@@ -240,7 +242,10 @@ define(['jquery', 'app'], function($, App) {
     		});
 	
             app.initHealthBar();
-	
+            app.initManaBar();
+            app.initExpBar();
+            app.initSkillBar();
+
             $('#nameinput').attr('value', '');
     		$('#chatbox').attr('value', '');
     		

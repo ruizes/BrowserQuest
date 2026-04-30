@@ -11,24 +11,34 @@ define(function() {
         },
     
         resetData: function() {
-            this.data = {
-                hasAlreadyPlayed: false,
-                player: {
-                    name: "",
-                    weapon: "",
-                    armor: "",
-                    image: ""
-                },
-                achievements: {
-                    unlocked: [],
-                    ratCount: 0,
-                    skeletonCount: 0,
-                    totalKills: 0,
-                    totalDmg: 0,
-                    totalRevives: 0
+        this.data = {
+            hasAlreadyPlayed: false,
+            player: {
+                name: "",
+                weapon: "",
+                armor: "",
+                image: ""
+            },
+            shop: {
+                gold: 500,
+                ownedItems: [],
+                equipped: {
+                    weapon: "sword1",
+                    armor: "clotharmor",
+                    shoes: "basicshoes",
+                    skin: "defaultskin"
                 }
-            };
-        },
+            },
+            achievements: {
+                unlocked: [],
+                ratCount: 0,
+                skeletonCount: 0,
+                totalKills: 0,
+                totalDmg: 0,
+                totalRevives: 0
+            }
+        };
+    },
     
         hasLocalStorage: function() {
             return Modernizr.localstorage;
@@ -162,6 +172,79 @@ define(function() {
                 this.save();
             }
         },
+        
+        // Shop
+        
+        getGold: function() {
+            return this.data.shop.gold;
+        },
+        
+        setGold: function(amount) {
+            this.data.shop.gold = amount;
+            this.save();
+        },
+        
+        addGold: function(amount) {
+            this.data.shop.gold += amount;
+            this.save();
+        },
+        
+        spendGold: function(amount) {
+            if(this.data.shop.gold >= amount) {
+                this.data.shop.gold -= amount;
+                this.save();
+                return true;
+            }
+            return false;
+        },
+        
+        hasEnoughGold: function(amount) {
+            return this.data.shop.gold >= amount;
+        },
+        
+        ownsItem: function(itemId) {
+            return _.include(this.data.shop.ownedItems, itemId);
+        },
+        
+        addOwnedItem: function(itemId) {
+            if(!this.ownsItem(itemId)) {
+                this.data.shop.ownedItems.push(itemId);
+                this.save();
+            }
+        },
+        
+        getOwnedItems: function() {
+            return this.data.shop.ownedItems;
+        },
+        
+        getEquipped: function() {
+            return this.data.shop.equipped;
+        },
+        
+        getEquippedItem: function(slot) {
+            return this.data.shop.equipped[slot];
+        },
+        
+        equipItem: function(slot, itemId) {
+            if(this.ownsItem(itemId)) {
+                this.data.shop.equipped[slot] = itemId;
+                this.save();
+                return true;
+            }
+            return false;
+        },
+        
+        initOwnedItems: function() {
+            if(_.isEmpty(this.data.shop.ownedItems)) {
+                this.data.shop.ownedItems = [
+                    "sword1",
+                    "clotharmor",
+                    "basicshoes",
+                    "defaultskin"
+                ];
+                this.save();
+            }
+        }
     });
     
     return Storage;
