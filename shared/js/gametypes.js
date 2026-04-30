@@ -27,11 +27,14 @@ Types = {
         HP: 23,
         BLINK: 24,
         OPEN: 25,
-        CHECK: 26
+        CHECK: 26,
+        CLASS: 27
     },
     
     Entities: {
         WARRIOR: 1,
+        MAGE: 100,
+        ARCHER: 101,
         
         // Mobs
         RAT: 2,
@@ -102,6 +105,8 @@ Types = {
 
 var kinds = {
     warrior: [Types.Entities.WARRIOR, "player"],
+    mage: [Types.Entities.MAGE, "player"],
+    archer: [Types.Entities.ARCHER, "player"],
     
     rat: [Types.Entities.RAT, "mob"],
     skeleton: [Types.Entities.SKELETON , "mob"],
@@ -310,6 +315,162 @@ Types.getMessageTypeAsString = function(type) {
         typeName = "UNKNOWN";
     }
     return typeName;
+};
+
+var ClassProperties = {
+    warrior: {
+        name: "战士",
+        description: "血厚防高，近战专家",
+        baseHp: 150,
+        baseArmor: 3,
+        baseAttack: 8,
+        baseMagicPower: 2,
+        hpPerLevel: 25,
+        armorPerLevel: 1,
+        attackPerLevel: 2,
+        magicPowerPerLevel: 0.5,
+        allowedWeapons: [
+            Types.Entities.SWORD1,
+            Types.Entities.SWORD2,
+            Types.Entities.REDSWORD,
+            Types.Entities.GOLDENSWORD,
+            Types.Entities.MORNINGSTAR,
+            Types.Entities.AXE,
+            Types.Entities.BLUESWORD
+        ],
+        allowedArmors: [
+            Types.Entities.FIREFOX,
+            Types.Entities.CLOTHARMOR,
+            Types.Entities.LEATHERARMOR,
+            Types.Entities.MAILARMOR,
+            Types.Entities.PLATEARMOR,
+            Types.Entities.REDARMOR,
+            Types.Entities.GOLDENARMOR
+        ],
+        defaultWeapon: Types.Entities.SWORD1,
+        defaultArmor: Types.Entities.CLOTHARMOR,
+        defaultSprite: "clotharmor",
+        skills: [
+            { name: "狂暴斩", damageMultiplier: 1.5, cooldown: 3000, description: "对敌人造成150%伤害" },
+            { name: "坚守", defenseMultiplier: 2, duration: 5000, cooldown: 10000, description: "5秒内防御力翻倍" }
+        ]
+    },
+    mage: {
+        name: "法师",
+        description: "法强高，远程魔法攻击",
+        baseHp: 80,
+        baseArmor: 1,
+        baseAttack: 5,
+        baseMagicPower: 15,
+        hpPerLevel: 10,
+        armorPerLevel: 0.5,
+        attackPerLevel: 1,
+        magicPowerPerLevel: 3,
+        allowedWeapons: [
+            Types.Entities.SWORD1,
+            Types.Entities.SWORD2,
+            Types.Entities.BLUESWORD
+        ],
+        allowedArmors: [
+            Types.Entities.FIREFOX,
+            Types.Entities.CLOTHARMOR,
+            Types.Entities.LEATHERARMOR
+        ],
+        defaultWeapon: Types.Entities.SWORD1,
+        defaultArmor: Types.Entities.CLOTHARMOR,
+        defaultSprite: "clotharmor",
+        skills: [
+            { name: "火球术", damageMultiplier: 2, magicPowerBonus: 0.8, cooldown: 2000, description: "发射火球造成200%伤害并附加法强伤害" },
+            { name: "魔法护盾", shieldDuration: 8000, damageReduction: 0.5, cooldown: 15000, description: "8秒内减少50%受到的伤害" }
+        ]
+    },
+    archer: {
+        name: "弓箭手",
+        description: "敏捷高，远程物理攻击",
+        baseHp: 100,
+        baseArmor: 2,
+        baseAttack: 12,
+        baseMagicPower: 3,
+        hpPerLevel: 15,
+        armorPerLevel: 0.8,
+        attackPerLevel: 3,
+        magicPowerPerLevel: 0.5,
+        allowedWeapons: [
+            Types.Entities.SWORD1,
+            Types.Entities.SWORD2,
+            Types.Entities.AXE,
+            Types.Entities.MORNINGSTAR
+        ],
+        allowedArmors: [
+            Types.Entities.FIREFOX,
+            Types.Entities.CLOTHARMOR,
+            Types.Entities.LEATHERARMOR,
+            Types.Entities.MAILARMOR
+        ],
+        defaultWeapon: Types.Entities.SWORD1,
+        defaultArmor: Types.Entities.CLOTHARMOR,
+        defaultSprite: "clotharmor",
+        skills: [
+            { name: "多重射击", damageMultiplier: 1.3, cooldown: 2500, description: "快速射出多箭造成130%伤害" },
+            { name: "闪避", dodgeDuration: 4000, dodgeChance: 0.6, cooldown: 12000, description: "4秒内60%概率闪避攻击" }
+        ]
+    }
+};
+
+Types.Classes = {
+    WARRIOR: "warrior",
+    MAGE: "mage",
+    ARCHER: "archer"
+};
+
+Types.getClassProperties = function(className) {
+    return ClassProperties[className];
+};
+
+Types.isValidClass = function(className) {
+    return className in ClassProperties;
+};
+
+Types.canEquipWeapon = function(className, weaponKind) {
+    var classProps = ClassProperties[className];
+    if(!classProps) {
+        return true;
+    }
+    return _.indexOf(classProps.allowedWeapons, weaponKind) !== -1;
+};
+
+Types.canEquipArmor = function(className, armorKind) {
+    var classProps = ClassProperties[className];
+    if(!classProps) {
+        return true;
+    }
+    return _.indexOf(classProps.allowedArmors, armorKind) !== -1;
+};
+
+Types.getClassFromKind = function(kind) {
+    switch(kind) {
+        case Types.Entities.WARRIOR:
+            return "warrior";
+        case Types.Entities.MAGE:
+            return "mage";
+        case Types.Entities.ARCHER:
+            return "archer";
+        default:
+            return "warrior";
+    }
+};
+
+Types.getKindFromClass = function(className) {
+    switch(className) {
+        case "warrior":
+            return Types.Entities.WARRIOR;
+        case "mage":
+            return Types.Entities.MAGE;
+        case "archer":
+            return Types.Entities.ARCHER;
+        default:
+            return Types.Entities.WARRIOR;
+    }
 };
 
 if(!(typeof exports === 'undefined')) {

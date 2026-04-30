@@ -87,6 +87,13 @@ define(['jquery', 'app'], function($, App) {
         	$('.ribbon').click(function() {
         	    app.toggleAbout();
         	});
+        	
+        	$('.class-option').click(function() {
+        	    $('.class-option').removeClass('selected');
+        	    $(this).addClass('selected');
+        	    var selectedClass = $(this).data('class');
+        	    app.selectedClass = selectedClass;
+        	});
 
             $('#nameinput').bind("keyup", function() {
                 app.toggleButton();

@@ -15,6 +15,15 @@ define(['character', 'exceptions'], function(Character, Exceptions) {
             // sprites
             this.spriteName = "clotharmor";
             this.weaponName = "sword1";
+            
+            // Class system
+            this.playerClass = "warrior";
+            this.level = 1;
+            this.xp = 0;
+            this.maxXp = 100;
+            
+            // Skill cooldowns
+            this.skillCooldowns = {};
         
             // modes
             this.isLootMoving = false;
@@ -211,6 +220,75 @@ define(['character', 'exceptions'], function(Character, Exceptions) {
             if(this.invincibleTimeout) {
                 clearTimeout(this.invincibleTimeout);
             }
+        },
+        
+        getPlayerClass: function() {
+            return this.playerClass;
+        },
+        
+        setPlayerClass: function(className) {
+            this.playerClass = className;
+        },
+        
+        getLevel: function() {
+            return this.level;
+        },
+        
+        setLevel: function(level) {
+            this.level = level;
+        },
+        
+        getXp: function() {
+            return this.xp;
+        },
+        
+        setXp: function(xp) {
+            this.xp = xp;
+        },
+        
+        getMaxXp: function() {
+            return this.maxXp;
+        },
+        
+        setMaxXp: function(maxXp) {
+            this.maxXp = maxXp;
+        },
+        
+        getClassProperties: function() {
+            return Types.getClassProperties(this.playerClass);
+        },
+        
+        canUseSkill: function(skillIndex) {
+            var classProps = this.getClassProperties();
+            if(!classProps || !classProps.skills || !classProps.skills[skillIndex]) {
+                return false;
+            }
+            
+            var cooldown = this.skillCooldowns[skillIndex] || 0;
+            return Date.now() > cooldown;
+        },
+        
+        setSkillCooldown: function(skillIndex) {
+            var classProps = this.getClassProperties();
+            if(classProps && classProps.skills && classProps.skills[skillIndex]) {
+                var skill = classProps.skills[skillIndex];
+                this.skillCooldowns[skillIndex] = Date.now() + skill.cooldown;
+            }
+        },
+        
+        getSkillCooldownRemaining: function(skillIndex) {
+            var cooldown = this.skillCooldowns[skillIndex] || 0;
+            var remaining = cooldown - Date.now();
+            return Math.max(0, remaining);
+        },
+        
+        canEquipItem: function(itemKind) {
+            if(Types.isArmor(itemKind)) {
+                return Types.canEquipArmor(this.playerClass, itemKind);
+            } else if(Types.isWeapon(itemKind)) {
+                return Types.canEquipWeapon(this.playerClass, itemKind);
+            }
+            return true;
         }
     });
 
