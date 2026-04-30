@@ -1,12 +1,13 @@
 
 var _ = require('underscore'),
+    cls = require('./lib/class'),
     Types = require("../../shared/js/gametypes");
 
 (function() {
-    FormatChecker = Class.extend({
+    FormatChecker = cls.Class.extend({
         init: function() {
             this.formats = [];
-            this.formats[Types.Messages.HELLO] = ['s', 'n', 'n'],
+            this.formats[Types.Messages.HELLO] = ['s', 'n', 'n', 's'],
             this.formats[Types.Messages.MOVE] = ['n', 'n'],
             this.formats[Types.Messages.LOOTMOVE] = ['n', 'n', 'n'],
             this.formats[Types.Messages.AGGRO] = ['n'],
@@ -43,7 +44,6 @@ var _ = require('underscore'),
                 return true;
             }
             else if(type === Types.Messages.WHO) {
-                // WHO messages have a variable amount of params, all of which must be numbers.
                 return message.length > 0 && _.all(message, function(param) { return _.isNumber(param) });
             }
             else {
