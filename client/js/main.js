@@ -50,6 +50,10 @@ define(['jquery', 'app'], function($, App) {
                 }
                 $(this).removeClass('blink');
         	});
+        	
+        	$('#shopbutton').click(function() {
+        	    app.toggleShop();
+        	});
 	
         	$('#instructions').click(function() {
                 app.hideWindows();
