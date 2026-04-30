@@ -516,14 +516,17 @@ footer, header, hgroup, menu, nav, section {
         #chatbutton {background-position:-306px -51px;top:3px;left:1260px;}
         #chatbutton:hover {background-position:-348px -51px;}
         #chatbutton.active {background-position:-390px -51px;}
-        #achievementsbutton {background-position:-432px -51px;top:3px;left:1305px;}
+        #shopbutton {background-position:-810px -51px;top:3px;left:1305px;}
+        #shopbutton:hover {background-position:-432px -51px;}
+        #shopbutton.active {background-position:-474px -51px;}
+        #achievementsbutton {background-position:-432px -51px;top:3px;left:1350px;}
         #achievementsbutton:hover, #achievementsbutton.blink:hover {background-position:-474px -51px;}
         #achievementsbutton.blink {background-position:-864px -51px;}
         #achievementsbutton.active {background-position:-516px -51px;}
-        #helpbutton {background-position:-558px -51px;top:3px;left:1350px;}
+        #helpbutton {background-position:-558px -51px;top:3px;left:1395px;}
         #helpbutton:hover {background-position:-600px -51px;}
         #helpbutton.active {background-position:-642px -51px;}
-        #mutebutton {background-position:-684px -51px;top:3px;left:1395px;}
+        #mutebutton {background-position:-684px -51px;top:3px;left:1440px;}
         #mutebutton:hover {background-position:-726px -51px;}
         #mutebutton.active {background-position:-768px -51px;}
         
@@ -676,14 +679,17 @@ footer, header, hgroup, menu, nav, section {
         #chatbutton {background-position:-204px -34px;top:2px;left:840px;}
         #chatbutton:hover {background-position:-232px -34px;}
         #chatbutton.active {background-position:-260px -34px;}
-        #achievementsbutton {background-position:-288px -34px;top:2px;left:870px;}
+        #shopbutton {background-position:-540px -34px;top:2px;left:870px;}
+        #shopbutton:hover {background-position:-288px -34px;}
+        #shopbutton.active {background-position:-316px -34px;}
+        #achievementsbutton {background-position:-288px -34px;top:2px;left:900px;}
         #achievementsbutton:hover, #achievementsbutton.blink:hover {background-position:-316px -34px;}
         #achievementsbutton.blink {background-position:-576px -34px;}
         #achievementsbutton.active {background-position:-344px -34px;}
-        #helpbutton {background-position:-372px -34px;top:2px;left:900px;}
+        #helpbutton {background-position:-372px -34px;top:2px;left:930px;}
         #helpbutton:hover {background-position:-400px -34px;}
         #helpbutton.active {background-position:-428px -34px;}
-        #mutebutton {background-position:-456px -34px;top:2px;left:930px;}
+        #mutebutton {background-position:-456px -34px;top:2px;left:960px;}
         #mutebutton:hover {background-position:-484px -34px;}
         #mutebutton.active {background-position:-512px -34px;}
 
@@ -837,14 +843,17 @@ footer, header, hgroup, menu, nav, section {
         #chatbutton {background-position:-204px -34px;top:2px;left:840px;}
         #chatbutton:hover {background-position:-232px -34px;}
         #chatbutton.active {background-position:-260px -34px;}
-        #achievementsbutton {background-position:-288px -34px;top:2px;left:870px;}
+        #shopbutton {background-position:-540px -34px;top:2px;left:870px;}
+        #shopbutton:hover {background-position:-288px -34px;}
+        #shopbutton.active {background-position:-316px -34px;}
+        #achievementsbutton {background-position:-288px -34px;top:2px;left:900px;}
         #achievementsbutton:hover, #achievementsbutton.blink:hover {background-position:-316px -34px;}
         #achievementsbutton.blink {background-position:-576px -34px;}
         #achievementsbutton.active {background-position:-344px -34px;}
-        #helpbutton {background-position:-372px -34px;top:2px;left:900px;}
+        #helpbutton {background-position:-372px -34px;top:2px;left:930px;}
         #helpbutton:hover {background-position:-400px -34px;}
         #helpbutton.active {background-position:-428px -34px;}
-        #mutebutton {background-position:-456px -34px;top:2px;left:930px;}
+        #mutebutton {background-position:-456px -34px;top:2px;left:960px;}
         #mutebutton:hover {background-position:-484px -34px;}
         #mutebutton.active {background-position:-512px -34px;}
 
@@ -995,14 +1004,17 @@ footer, header, hgroup, menu, nav, section {
         #chatbutton {background-position:-102px -17px;top:1px;left:420px;}
         #chatbutton:hover {background-position:-116px -17px;}
         #chatbutton.active {background-position:-130px -17px;}
-        #achievementsbutton {background-position:-144px -17px;top:1px;left:435px;}
+        #shopbutton {background-position:-270px -17px;top:1px;left:435px;}
+        #shopbutton:hover {background-position:-144px -17px;}
+        #shopbutton.active {background-position:-158px -17px;}
+        #achievementsbutton {background-position:-144px -17px;top:1px;left:450px;}
         #achievementsbutton:hover, #achievementsbutton.blink:hover {background-position:-158px -17px;}
         #achievementsbutton.blink {background-position:-288px -17px;}
         #achievementsbutton.active {background-position:-172px -17px;}
-        #helpbutton {background-position:-186px -17px;top:1px;left:450px;}
+        #helpbutton {background-position:-186px -17px;top:1px;left:465px;}
         #helpbutton:hover {background-position:-200px -17px;}
         #helpbutton.active {background-position:-214px -17px;}
-        #mutebutton {background-position:-228px -17px;top:1px;left:465px;}
+        #mutebutton {background-position:-228px -17px;top:1px;left:480px;}
         #mutebutton:hover {background-position:-242px -17px;}
         #mutebutton.active {background-position:-256px -17px;}
 
@@ -1152,13 +1164,16 @@ footer, header, hgroup, menu, nav, section {
         #chatbutton {background-position:-204px -34px;top:2px;left:360px;}
         #chatbutton:hover {background-position:-232px -34px;}
         #chatbutton.active {background-position:-260px -34px;}
-        #achievementsbutton {background-position:-288px -34px;top:2px;left:390px;}
+        #shopbutton {background-position:-540px -34px;top:2px;left:390px;}
+        #shopbutton:hover {background-position:-288px -34px;}
+        #shopbutton.active {background-position:-316px -34px;}
+        #achievementsbutton {background-position:-288px -34px;top:2px;left:420px;}
         #achievementsbutton:hover, #achievementsbutton.blink {background-position:-316px -34px;}
         #achievementsbutton.active {background-position:-344px -34px;}
-        #helpbutton {background-position:-372px -34px;top:2px;left:420px;}
+        #helpbutton {background-position:-372px -34px;top:2px;left:450px;}
         #helpbutton:hover {background-position:-400px -34px;}
         #helpbutton.active {background-position:-428px -34px;}
-        #mutebutton {background-position:-456px -34px;top:2px;left:450px;}
+        #mutebutton {background-position:-456px -34px;top:2px;left:480px;}
         #mutebutton:hover {background-position:-484px -34px;}
         #mutebutton.active {background-position:-512px -34px;}
 
@@ -1230,3 +1245,56 @@ footer, header, hgroup, menu, nav, section {
     .opera #achievements.active, .opera #instructions.active { z-index: 30000;}
     .opera #coinsparks {display:none;}
     .opera #death, .opera #about, .opera #credits, .opera #error, .opera #confirmation, .opera #loadcharacter { z-index: -30000; }
+
+/* Shop Styles */
+    #shop, #shop li, #shop-previous, #shop-next {background:url('../img/1/achievements.png');image-rendering:-moz-crisp-edges;}
+    #shop {font-family:'GraphicPixel'; position:absolute;top:50%;left:50%;z-index:1000;opacity:0;pointer-events:none;-moz-transition:0.25s opacity linear;-webkit-transition:0.4s top ease, 0.4s opacity linear;-o-transition:0.4s top ease, 0.4s opacity linear;-ms-transition:0.4s top ease, 0.4s opacity linear;transition:0.4s top ease, 0.4s opacity linear;}
+    #shop.active {opacity:1;pointer-events:auto;}
+    
+    #shop-header {display:flex;justify-content:space-between;align-items:center;padding:10px 20px;}
+    #shop-header h1 {margin:0;color:#fce045;font-size:24px;}
+    
+    #gold-display {display:flex;align-items:center;background:#2a2a2a;padding:5px 15px;border-radius:5px;}
+    #gold-icon {width:20px;height:20px;background:url('../img/1/achievements.png') no-repeat -100px -20px;margin-right:8px;}
+    #gold-amount {color:#fce045;font-size:18px;}
+    
+    #shop-tabs {display:flex;padding:0 20px;margin-bottom:10px;}
+    .shop-tab {padding:8px 16px;margin-right:5px;background:#3a3a3a;color:#aaa;cursor:pointer;border-top-left-radius:5px;border-top-right-radius:5px;transition:all 0.2s;}
+    .shop-tab:hover {background:#4a4a4a;color:#fff;}
+    .shop-tab.active {background:#2a2a2a;color:#fce045;}
+    
+    #shop-wrapper {overflow:hidden;}
+    #shop-items {list-style:none;padding:0;margin:0;}
+    #shop-items li {clear:both;position:relative;padding:10px;border-bottom:1px solid #3a3a3a;display:flex;align-items:center;justify-content:space-between;}
+    #shop-items li:last-child {border-bottom:none;}
+    
+    .shop-item-icon {width:48px;height:48px;background:#3a3a3a;border:2px solid #555;border-radius:5px;margin-right:15px;}
+    .shop-item-info {flex:1;display:flex;flex-direction:column;}
+    .shop-item-name {color:#fff;font-size:16px;margin-bottom:3px;}
+    .shop-item-desc {color:#888;font-size:12px;margin-bottom:3px;}
+    .shop-item-stats {color:#6ab7ff;font-size:12px;}
+    
+    .shop-item-price {display:flex;align-items:center;margin-right:15px;}
+    .shop-price-icon {width:16px;height:16px;background:url('../img/1/achievements.png') no-repeat -100px -20px;margin-right:5px;}
+    .shop-price-amount {color:#fce045;font-size:14px;}
+    
+    .shop-item-actions {display:flex;align-items:center;min-width:80px;justify-content:flex-end;}
+    .shop-button {padding:6px 12px;background:#4a90d9;color:#fff;border:none;border-radius:3px;cursor:pointer;font-family:'GraphicPixel';font-size:12px;margin-left:5px;transition:all 0.2s;}
+    .shop-button:hover {background:#357abd;}
+    .shop-button:disabled {background:#555;color:#888;cursor:not-allowed;}
+    
+    .shop-status {padding:6px 12px;font-size:12px;border-radius:3px;}
+    .shop-status.owned {color:#4CAF50;background:rgba(76,175,80,0.2);}
+    .shop-status.equipped {color:#fce045;background:rgba(252,224,69,0.2);}
+    
+    #shop nav {position:absolute;bottom:20px;right:20px;}
+    #shop-previous, #shop-next {width:32px;height:32px;cursor:pointer;display:inline-block;}
+    #shop-previous {background-position:0 -100px;margin-right:5px;}
+    #shop-next {background-position:-32px -100px;}
+    #shop-previous:hover {background-position:-64px -100px;}
+    #shop-next:hover {background-position:-96px -100px;}
+    
+    #shop, #shop-items, #shop-tabs {-webkit-tap-highlight-color:transparent;}
+    
+/* Shop button styles - will override in media queries */
+    #shopbutton {background:url('../img/1/barsheet.png');}

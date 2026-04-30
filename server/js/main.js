@@ -1,12 +1,17 @@
-
 var fs = require('fs'),
     Metrics = require('./metrics');
 
+var log = {
+    info: function(msg) { console.log('[INFO] ' + msg); },
+    debug: function(msg) { console.log('[DEBUG] ' + msg); },
+    error: function(msg) { console.error('[ERROR] ' + msg); }
+};
 
 function main(config) {
+    global.log = log;
+
     var ws = require("./ws"),
         WorldServer = require("./worldserver"),
-        Log = require('log'),
         _ = require('underscore'),
         server = new ws.MultiVersionWebsocketServer(config.port),
         metrics = config.metrics_enabled ? new Metrics(config) : null;
@@ -24,35 +29,25 @@ function main(config) {
                 });
             }
         }, 1000);
-    
-    switch(config.debug_level) {
-        case "error":
-            log = new Log(Log.ERROR); break;
-        case "debug":
-            log = new Log(Log.DEBUG); break;
-        case "info":
-            log = new Log(Log.INFO); break;
-    };
-    
+
     log.info("Starting BrowserQuest game server...");
-    
+
     server.onConnect(function(connection) {
-        var world, // the one in which the player will be spawned
+        var Player = require('./player');
+        var world,
             connect = function() {
                 if(world) {
                     world.connect_callback(new Player(connection, world));
                 }
             };
-        
+
         if(metrics) {
             metrics.getOpenWorldCount(function(open_world_count) {
-                // choose the least populated world among open worlds
                 world = _.min(_.first(worlds, open_world_count), function(w) { return w.playerCount; });
                 connect();
             });
         }
         else {
-            // simply fill each world sequentially until they are full
             world = _.detect(worlds, function(world) {
                 return world.playerCount < config.nb_players_per_world;
             });
@@ -64,7 +59,7 @@ function main(config) {
     server.onError(function() {
         log.error(Array.prototype.join.call(arguments, ", "));
     });
-    
+
     var onPopulationChange = function() {
         metrics.updatePlayerCounters(worlds, function(totalPlayers) {
             _.each(worlds, function(world) {
@@ -83,17 +78,17 @@ function main(config) {
             world.onPlayerRemoved(onPopulationChange);
         }
     });
-    
+
     server.onRequestStatus(function() {
         return JSON.stringify(getWorldDistribution(worlds));
     });
-    
+
     if(config.metrics_enabled) {
         metrics.ready(function() {
-            onPopulationChange(); // initialize all counters to 0 when the server starts
+            onPopulationChange();
         });
     }
-    
+
     process.on('uncaughtException', function (e) {
         log.error('uncaughtException: ' + e);
     });
@@ -101,7 +96,7 @@ function main(config) {
 
 function getWorldDistribution(worlds) {
     var distribution = [];
-    
+
     _.each(worlds, function(world) {
         distribution.push(world.playerCount);
     });

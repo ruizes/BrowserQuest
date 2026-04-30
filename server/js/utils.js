@@ -1,13 +1,18 @@
-
 var Utils = {},
-    sanitizer = require('sanitizer'),
     Types = require("../../shared/js/gametypes");
 
 module.exports = Utils;
 
 Utils.sanitize = function(string) {
-    // Strip unsafe tags, then escape as html entities.
-    return sanitizer.escape(sanitizer.sanitize(string));
+    if (typeof string !== 'string') {
+        return string;
+    }
+    return string
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
 };
 
 Utils.random = function(range) {
@@ -34,7 +39,7 @@ Utils.clamp = function(min, max, value) {
 
 Utils.randomOrientation = function() {
     var o, r = Utils.random(4);
-    
+
     if(r === 0)
         o = Types.Orientations.LEFT;
     if(r === 1)
@@ -43,7 +48,7 @@ Utils.randomOrientation = function() {
         o = Types.Orientations.UP;
     if(r === 3)
         o = Types.Orientations.DOWN;
-    
+
     return o;
 };
 
@@ -62,7 +67,7 @@ Utils.Mixin = function(target, source) {
 
 Utils.distanceTo = function(x, y, x2, y2) {
     var distX = Math.abs(x - x2);
-    var distY = Math.abs(y - y2);
+    var distY = Math.abs(y2 - y);
 
     return (distX > distY) ? distX : distY;
 };
