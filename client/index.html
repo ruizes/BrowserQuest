@@ -242,6 +242,31 @@ Mozilla presents an HTML5 mini-MMORPG by Little Workshop http://www.littleworksh
 		                <div id="next"></div>
 		            </nav>
 		        </article>
+		        <article id="shop" class="page1 clickable">
+		            <div class="close"></div>
+		            <div id="shop-header">
+		                <h1 class="stroke">Shop</h1>
+		                <div id="gold-display" class="stroke">
+		                    <span id="gold-icon"></span>
+		                    <span id="gold-amount">0</span>
+		                </div>
+		            </div>
+		            <div id="shop-tabs">
+		                <div class="shop-tab active" data-category="weapons">Weapons</div>
+		                <div class="shop-tab" data-category="armors">Armors</div>
+		                <div class="shop-tab" data-category="shoes">Shoes</div>
+		                <div class="shop-tab" data-category="skins">Skins</div>
+		                <div class="shop-tab" data-category="inventory">Inventory</div>
+		            </div>
+		            <div id="shop-wrapper">
+		                <div id="shop-items">
+        		        </div>
+    		        </div>
+		            <nav class="clickable">
+		                <div id="shop-previous"></div>
+		                <div id="shop-next"></div>
+		            </nav>
+		        </article>
     			<div id="canvas">
     				<canvas id="background"></canvas>
     				<canvas id="entities"></canvas>
@@ -276,6 +301,7 @@ Mozilla presents an HTML5 mini-MMORPG by Little Workshop http://www.littleworksh
                     </div>
                     <div id="barbuttons">
                         <div id="chatbutton" class="barbutton clickable"></div>
+                        <div id="shopbutton" class="barbutton clickable"></div>
                         <div id="achievementsbutton" class="barbutton clickable"></div>
                         <div id="helpbutton" class="barbutton clickable"></div>
                         <div id="mutebutton" class="barbutton clickable active"></div>
@@ -316,6 +342,24 @@ Mozilla presents an HTML5 mini-MMORPG by Little Workshop http://www.littleworksh
                 <span class="achievement-description">???</span>
                 <div class="achievement-sharing">
                   <a href="" class="twitter"></a>
+                </div>
+            </li>
+            <li id="shop-item-tmpl" style="display:none">
+                <div class="shop-item-icon"></div>
+                <div class="shop-item-info">
+                    <span class="shop-item-name"></span>
+                    <span class="shop-item-desc"></span>
+                    <span class="shop-item-stats"></span>
+                </div>
+                <div class="shop-item-price">
+                    <span class="shop-price-icon"></span>
+                    <span class="shop-price-amount"></span>
+                </div>
+                <div class="shop-item-actions">
+                    <div class="shop-button buy-button">Buy</div>
+                    <div class="shop-button equip-button">Equip</div>
+                    <div class="shop-status owned">Owned</div>
+                    <div class="shop-status equipped">Equipped</div>
                 </div>
             </li>
         </ul>

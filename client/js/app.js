@@ -1,5 +1,5 @@
 
-define(['jquery', 'storage'], function($, Storage) {
+define(['jquery', 'storage', 'shopdata'], function($, Storage, ShopData) {
 
     var App = Class.extend({
         init: function() {
@@ -212,6 +212,10 @@ define(['jquery', 'storage'], function($, Storage) {
         	    this.toggleInstructions();
         	    $('#helpbutton').removeClass('active');
         	}
+        	if($('#shop').hasClass('active')) {
+        	    this.toggleShop();
+        	    $('#shopbutton').removeClass('active');
+        	}
             this.resetPage();
             $('#achievements').toggleClass('active');
         },
@@ -249,6 +253,10 @@ define(['jquery', 'storage'], function($, Storage) {
             if($('#achievements').hasClass('active')) {
         	    this.toggleAchievements();
         	    $('#achievementsbutton').removeClass('active');
+        	}
+        	if($('#shop').hasClass('active')) {
+        	    this.toggleShop();
+        	    $('#shopbutton').removeClass('active');
         	}
         	if($('#instructions').hasClass('active')) {
         	    this.toggleInstructions();
@@ -514,6 +522,294 @@ define(['jquery', 'storage'], function($, Storage) {
 
         resetMessageTimer: function() {
             clearTimeout(this.messageTimer);
+        },
+        
+        toggleShop: function() {
+            if($('#instructions').hasClass('active')) {
+                this.toggleInstructions();
+                $('#helpbutton').removeClass('active');
+            }
+            if($('#achievements').hasClass('active')) {
+                this.toggleAchievements();
+                $('#achievementsbutton').removeClass('active');
+            }
+            this.resetShopPage();
+            $('#shop').toggleClass('active');
+            if($('#shop').hasClass('active')) {
+                this.storage.initOwnedItems();
+                this.updateGoldDisplay();
+                this.initShopList();
+            }
+        },
+        
+        resetShopPage: function() {
+            var self = this,
+                $shop = $('#shop');
+            
+            if($shop.hasClass('active')) {
+                $shop.bind(TRANSITIONEND, function() {
+                    $shop.removeClass('page' + self.currentShopPage).addClass('page1');
+                    self.currentShopPage = 1;
+                    $shop.unbind(TRANSITIONEND);
+                });
+            }
+        },
+        
+        updateGoldDisplay: function() {
+            var gold = this.storage.getGold();
+            $('#gold-amount').text(gold);
+        },
+        
+        initShopList: function() {
+            var self = this;
+            this.currentShopCategory = 'weapons';
+            this.currentShopPage = 1;
+            
+            $('.shop-tab').click(function() {
+                var category = $(this).data('category');
+                $('.shop-tab').removeClass('active');
+                $(this).addClass('active');
+                self.currentShopCategory = category;
+                self.currentShopPage = 1;
+                self.loadShopCategory(category);
+            });
+            
+            $('#shop-previous').click(function() {
+                self.shopPreviousPage();
+            });
+            
+            $('#shop-next').click(function() {
+                self.shopNextPage();
+            });
+            
+            this.loadShopCategory('weapons');
+        },
+        
+        loadShopCategory: function(category) {
+            var self = this,
+                $itemsContainer = $('#shop-items'),
+                $pageTmpl = $('#page-tmpl'),
+                $itemTmpl = $('#shop-item-tmpl'),
+                items = [],
+                page = 0,
+                count = 0,
+                $p = null;
+            
+            $itemsContainer.empty();
+            
+            if(category === 'inventory') {
+                items = this.getInventoryItems();
+            } else {
+                items = ShopData[category] || [];
+            }
+            
+            _.each(items, function(item) {
+                count++;
+                var $item = $itemTmpl.clone();
+                $item.removeAttr('id');
+                $item.addClass('shop-item');
+                $item.data('item-id', item.id);
+                $item.data('item-type', item.type);
+                
+                self.setShopItemData($item, item, category);
+                
+                $item.show();
+                $item.find('.buy-button').click(function(e) {
+                    e.stopPropagation();
+                    var itemId = $(this).closest('.shop-item').data('item-id');
+                    self.buyItem(itemId);
+                });
+                
+                $item.find('.equip-button').click(function(e) {
+                    e.stopPropagation();
+                    var itemId = $(this).closest('.shop-item').data('item-id');
+                    var itemType = $(this).closest('.shop-item').data('item-type');
+                    self.equipItem(itemType, itemId);
+                });
+                
+                if((count - 1) % 4 === 0) {
+                    page++;
+                    $p = $pageTmpl.clone();
+                    $p.attr('id', 'shop-page' + page);
+                    $p.show();
+                    $itemsContainer.append($p);
+                }
+                $p.append($item);
+            });
+            
+            this.updateShopNavigation(items.length);
+        },
+        
+        getInventoryItems: function() {
+            var self = this,
+                ownedIds = this.storage.getOwnedItems(),
+                inventoryItems = [];
+            
+            _.each(ownedIds, function(id) {
+                var item = ShopData.getItemById(id);
+                if(item) {
+                    inventoryItems.push(item);
+                }
+            });
+            
+            return inventoryItems;
+        },
+        
+        setShopItemData: function($el, item, category) {
+            var self = this,
+                owned = this.storage.ownsItem(item.id),
+                equippedId = this.storage.getEquippedItem(item.type);
+            
+            $el.find('.shop-item-name').html(item.name);
+            $el.find('.shop-item-desc').html(item.description);
+            $el.find('.shop-item-stats').html(this.getItemStatsText(item));
+            $el.find('.shop-price-amount').html(item.price);
+            
+            var $buyBtn = $el.find('.buy-button');
+            var $equipBtn = $el.find('.equip-button');
+            var $ownedStatus = $el.find('.shop-status.owned');
+            var $equippedStatus = $el.find('.shop-status.equipped');
+            
+            $buyBtn.hide();
+            $equipBtn.hide();
+            $ownedStatus.hide();
+            $equippedStatus.hide();
+            
+            if(owned) {
+                if(item.id === equippedId) {
+                    $equippedStatus.show();
+                } else {
+                    $ownedStatus.show();
+                    $equipBtn.show();
+                }
+            } else if(item.price > 0) {
+                $buyBtn.show();
+                if(!this.storage.hasEnoughGold(item.price)) {
+                    $buyBtn.prop('disabled', true);
+                }
+            } else {
+                $ownedStatus.show();
+            }
+        },
+        
+        getItemStatsText: function(item) {
+            var stats = [];
+            if(item.attack) stats.push('+' + item.attack + ' Attack');
+            if(item.defense) stats.push('+' + item.defense + ' Defense');
+            if(item.maxHp) stats.push('+' + item.maxHp + ' HP');
+            if(item.speed) stats.push('+' + item.speed + '% Speed');
+            if(item.attackBonus) stats.push('+' + item.attackBonus + ' Attack');
+            if(item.defenseBonus) stats.push('+' + item.defenseBonus + ' Defense');
+            if(item.hpBonus) stats.push('+' + item.hpBonus + ' HP');
+            return stats.join(', ');
+        },
+        
+        buyItem: function(itemId) {
+            var self = this,
+                item = ShopData.getItemById(itemId);
+            
+            if(!item) {
+                this.showMessage('Item not found!');
+                return;
+            }
+            
+            if(this.storage.ownsItem(itemId)) {
+                this.showMessage('You already own this item!');
+                return;
+            }
+            
+            if(!this.storage.hasEnoughGold(item.price)) {
+                this.showMessage('Not enough gold!');
+                return;
+            }
+            
+            if(this.storage.spendGold(item.price)) {
+                this.storage.addOwnedItem(itemId);
+                this.updateGoldDisplay();
+                this.showMessage('Purchased ' + item.name + '!');
+                this.loadShopCategory(this.currentShopCategory);
+            }
+        },
+        
+        equipItem: function(slot, itemId) {
+            var self = this,
+                item = ShopData.getItemById(itemId);
+            
+            if(!item) {
+                this.showMessage('Item not found!');
+                return;
+            }
+            
+            if(!this.storage.ownsItem(itemId)) {
+                this.showMessage('You don\'t own this item!');
+                return;
+            }
+            
+            if(this.storage.equipItem(slot, itemId)) {
+                this.showMessage('Equipped ' + item.name + '!');
+                this.applyEquipmentToPlayer(slot, item);
+                this.loadShopCategory(this.currentShopCategory);
+            }
+        },
+        
+        applyEquipmentToPlayer: function(slot, item) {
+            var self = this;
+            
+            if(!this.game || !this.game.player) return;
+            
+            if(slot === 'weapon') {
+                var weaponName = item.sprite.replace('item-', '');
+                this.game.player.setWeaponName(weaponName);
+                this.game.storage.setPlayerWeapon(weaponName);
+            } else if(slot === 'armor') {
+                var armorName = item.sprite.replace('item-', '');
+                var armorSprite = this.game.sprites[armorName];
+                if(armorSprite) {
+                    this.game.player.setSprite(armorSprite);
+                    this.game.storage.setPlayerArmor(armorName);
+                }
+            } else if(slot === 'skin') {
+                var skinName = item.sprite;
+                var skinSprite = this.game.sprites[skinName];
+                if(skinSprite) {
+                    this.game.player.setSprite(skinSprite);
+                }
+            }
+            
+            if(this.equipment_callback) {
+                this.equipment_callback();
+            }
+        },
+        
+        shopPreviousPage: function() {
+            var $shop = $('#shop');
+            if(this.currentShopPage === 1) {
+                return false;
+            } else {
+                this.currentShopPage -= 1;
+                $shop.removeClass().addClass('active page' + this.currentShopPage);
+            }
+        },
+        
+        shopNextPage: function() {
+            var $shop = $('#shop'),
+                $items = $('#shop-items'),
+                nbPages = $items.children('ul').length;
+            
+            if(this.currentShopPage === nbPages) {
+                return false;
+            } else {
+                this.currentShopPage += 1;
+                $shop.removeClass().addClass('active page' + this.currentShopPage);
+            }
+        },
+        
+        updateShopNavigation: function(items) {
+            var $items = $('#shop-items'),
+                nbPages = $items.children('ul').length;
+            
+            $('#shop-previous').toggle(nbPages > 1 && this.currentShopPage > 1);
+            $('#shop-next').toggle(nbPages > 1 && this.currentShopPage < nbPages);
         },
         
         resizeUi: function() {
