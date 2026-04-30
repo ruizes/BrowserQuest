@@ -27,7 +27,19 @@ Types = {
         HP: 23,
         BLINK: 24,
         OPEN: 25,
-        CHECK: 26
+        CHECK: 26,
+        SHOP_LIST: 27,
+        SHOP_BUY: 28,
+        SHOP_SELL: 29,
+        SHOP_CONFIRM: 30,
+        GOLD_UPDATE: 31,
+        INVENTORY_LIST: 32,
+        EQUIP_ITEM: 33,
+        EXP_UPDATE: 34,
+        LEVEL_UP: 35,
+        SKILL_LEARN: 36,
+        SKILL_USE: 37,
+        SKILL_COOLDOWN: 38
     },
     
     Entities: {
@@ -56,6 +68,20 @@ Types = {
         PLATEARMOR: 24,
         REDARMOR: 25,
         GOLDENARMOR: 26,
+        
+        // Shoes
+        BASICSHOES: 70,
+        LEATHERSHOES: 71,
+        IRONSHOES: 72,
+        GOLDENSHOES: 73,
+        DRAGONSHOES: 74,
+        
+        // Skins
+        DEFAULTSKIN: 75,
+        NINJASKIN: 76,
+        WIZARDSKIN: 77,
+        KNIGHTSKIN: 78,
+        DRAGONSKIN: 79,
         
         // Objects
         FLASK: 35,
@@ -90,6 +116,11 @@ Types = {
         MORNINGSTAR: 64,
         AXE: 65,
         BLUESWORD: 66
+    },
+    
+    Skills: {
+        FIREBALL: 100,
+        ICEBOLT: 101
     },
     
     Orientations: {
@@ -132,6 +163,18 @@ var kinds = {
     platearmor: [Types.Entities.PLATEARMOR, "armor"],
     redarmor: [Types.Entities.REDARMOR, "armor"],
     goldenarmor: [Types.Entities.GOLDENARMOR, "armor"],
+    
+    basicshoes: [Types.Entities.BASICSHOES, "shoes"],
+    leathershoes: [Types.Entities.LEATHERSHOES, "shoes"],
+    ironshoes: [Types.Entities.IRONSHOES, "shoes"],
+    goldenshoes: [Types.Entities.GOLDENSHOES, "shoes"],
+    dragonshoes: [Types.Entities.DRAGONSHOES, "shoes"],
+    
+    defaultskin: [Types.Entities.DEFAULTSKIN, "skin"],
+    ninjaskin: [Types.Entities.NINJASKIN, "skin"],
+    wizardskin: [Types.Entities.WIZARDSKIN, "skin"],
+    knightskin: [Types.Entities.KNIGHTSKIN, "skin"],
+    dragonskin: [Types.Entities.DRAGONSKIN, "skin"],
 
     flask: [Types.Entities.FLASK, "object"],
     cake: [Types.Entities.CAKE, "object"],
@@ -180,12 +223,36 @@ Types.rankedArmors = [
     Types.Entities.GOLDENARMOR
 ];
 
+Types.rankedShoes = [
+    Types.Entities.BASICSHOES,
+    Types.Entities.LEATHERSHOES,
+    Types.Entities.IRONSHOES,
+    Types.Entities.GOLDENSHOES,
+    Types.Entities.DRAGONSHOES
+];
+
+Types.rankedSkins = [
+    Types.Entities.DEFAULTSKIN,
+    Types.Entities.NINJASKIN,
+    Types.Entities.WIZARDSKIN,
+    Types.Entities.KNIGHTSKIN,
+    Types.Entities.DRAGONSKIN
+];
+
 Types.getWeaponRank = function(weaponKind) {
     return _.indexOf(Types.rankedWeapons, weaponKind);
 };
 
 Types.getArmorRank = function(armorKind) {
     return _.indexOf(Types.rankedArmors, armorKind);
+};
+
+Types.getShoesRank = function(shoesKind) {
+    return _.indexOf(Types.rankedShoes, shoesKind);
+};
+
+Types.getSkinRank = function(skinKind) {
+    return _.indexOf(Types.rankedSkins, skinKind);
 };
 
 Types.isPlayer = function(kind) {
@@ -216,6 +283,14 @@ Types.isObject = function(kind) {
     return kinds.getType(kind) === "object";
 };
 
+Types.isShoes = function(kind) {
+    return kinds.getType(kind) === "shoes";
+};
+
+Types.isSkin = function(kind) {
+    return kinds.getType(kind) === "skin";
+};
+
 Types.isChest = function(kind) {
     return kind === Types.Entities.CHEST;
 };
@@ -223,6 +298,8 @@ Types.isChest = function(kind) {
 Types.isItem = function(kind) {
     return Types.isWeapon(kind) 
         || Types.isArmor(kind) 
+        || Types.isShoes(kind)
+        || Types.isSkin(kind)
         || (Types.isObject(kind) && !Types.isChest(kind));
 };
 
@@ -310,6 +387,81 @@ Types.getMessageTypeAsString = function(type) {
         typeName = "UNKNOWN";
     }
     return typeName;
+};
+
+var skills = {
+    fireball: [Types.Skills.FIREBALL, "skill"],
+    icebolt: [Types.Skills.ICEBOLT, "skill"]
+};
+
+Types.rankedSkills = [
+    Types.Skills.FIREBALL,
+    Types.Skills.ICEBOLT
+];
+
+Types.getSkillRank = function(skillKind) {
+    return _.indexOf(Types.rankedSkills, skillKind);
+};
+
+Types.isSkill = function(kind) {
+    return _.indexOf(Types.rankedSkills, kind) >= 0;
+};
+
+Types.getSkillName = function(kind) {
+    switch(kind) {
+        case Types.Skills.FIREBALL: return "fireball";
+        case Types.Skills.ICEBOLT: return "icebolt";
+        default: return null;
+    }
+};
+
+Types.getSkillKindFromString = function(skillName) {
+    switch(skillName) {
+        case "fireball": return Types.Skills.FIREBALL;
+        case "icebolt": return Types.Skills.ICEBOLT;
+        default: return null;
+    }
+};
+
+Types.getSkillDisplayName = function(kind) {
+    switch(kind) {
+        case Types.Skills.FIREBALL: return "火球术";
+        case Types.Skills.ICEBOLT: return "寒冰弹";
+        default: return "未知技能";
+    }
+};
+
+Types.getSkillRequiredLevel = function(skillKind) {
+    switch(skillKind) {
+        case Types.Skills.FIREBALL: return 2;
+        case Types.Skills.ICEBOLT: return 3;
+        default: return 1;
+    }
+};
+
+Types.getSkillDamage = function(skillKind, playerLevel) {
+    var baseDamage = 0;
+    switch(skillKind) {
+        case Types.Skills.FIREBALL: baseDamage = 15; break;
+        case Types.Skills.ICEBOLT: baseDamage = 12; break;
+    }
+    return baseDamage + (playerLevel * 2);
+};
+
+Types.getSkillCooldown = function(skillKind) {
+    switch(skillKind) {
+        case Types.Skills.FIREBALL: return 3000;
+        case Types.Skills.ICEBOLT: return 2000;
+        default: return 1000;
+    }
+};
+
+Types.getSkillManaCost = function(skillKind) {
+    switch(skillKind) {
+        case Types.Skills.FIREBALL: return 10;
+        case Types.Skills.ICEBOLT: return 8;
+        default: return 5;
+    }
 };
 
 if(!(typeof exports === 'undefined')) {

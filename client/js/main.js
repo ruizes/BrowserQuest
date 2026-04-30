@@ -200,6 +200,10 @@ define(['jquery', 'app'], function($, App) {
     		game.onPlayerEquipmentChange(function() {
     		    app.initEquipmentIcons();
     		});
+    		
+    		game.onPlayerSkillLearn(function(skillKind) {
+    		    app.updateSkillSlots();
+    		});
 	
     		game.onPlayerInvincible(function() {
     		    $('#hitpoints').toggleClass('invincible');
@@ -240,7 +244,10 @@ define(['jquery', 'app'], function($, App) {
     		});
 	
             app.initHealthBar();
-	
+            app.initManaBar();
+            app.initExpBar();
+            app.initSkillBar();
+
             $('#nameinput').attr('value', '');
     		$('#chatbox').attr('value', '');
     		
