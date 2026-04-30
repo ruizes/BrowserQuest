@@ -24,6 +24,15 @@ module.exports = Player = Character.extend({
         this.formatChecker = new FormatChecker();
         this.disconnectTimeout = null;
         
+        this.playerClass = "warrior";
+        this.level = 1;
+        this.xp = 0;
+        this.maxXp = Formulas.xpForLevel(1);
+        this.magicPower = 2;
+        
+        this.skillCooldowns = {};
+        this.activeBuffs = {};
+        
         this.connection.listen(function(message) {
             var action = parseInt(message[0]);
             
@@ -47,14 +56,29 @@ module.exports = Player = Character.extend({
             if(action === Types.Messages.HELLO) {
                 var name = Utils.sanitize(message[1]);
                 
-                // If name was cleared by the sanitizer, give a default name.
-                // Always ensure that the name is not longer than a maximum length.
-                // (also enforced by the maxlength attribute of the name input element).
                 self.name = (name === "") ? "lorem ipsum" : name.substr(0, 15);
                 
-                self.kind = Types.Entities.WARRIOR;
-                self.equipArmor(message[2]);
-                self.equipWeapon(message[3]);
+                var playerClass = message[4] || "warrior";
+                if(!Types.isValidClass(playerClass)) {
+                    playerClass = "warrior";
+                }
+                self.playerClass = playerClass;
+                self.kind = Types.getKindFromClass(playerClass);
+                
+                self.level = 1;
+                self.xp = 0;
+                self.maxXp = Formulas.xpForLevel(1);
+                
+                var classProps = Types.getClassProperties(playerClass);
+                if(classProps) {
+                    self.equipArmor(message[2] || classProps.defaultArmor);
+                    self.equipWeapon(message[3] || classProps.defaultWeapon);
+                    self.magicPower = classProps.baseMagicPower;
+                } else {
+                    self.equipArmor(message[2]);
+                    self.equipWeapon(message[3]);
+                }
+                
                 self.orientation = Utils.randomOrientation();
                 self.updateHitPoints();
                 self.updatePosition();
@@ -62,7 +86,7 @@ module.exports = Player = Character.extend({
                 self.server.addPlayer(self);
                 self.server.enter_callback(self);
 
-                self.send([Types.Messages.WELCOME, self.id, self.name, self.x, self.y, self.hitPoints]);
+                self.send([Types.Messages.WELCOME, self.id, self.name, self.x, self.y, self.hitPoints, self.playerClass, self.level, self.xp, self.maxXp]);
                 self.hasEnteredGame = true;
                 self.isDead = false;
             }
@@ -125,12 +149,31 @@ module.exports = Player = Character.extend({
             else if(action === Types.Messages.HIT) {
                 var mob = self.server.getEntityById(message[1]);
                 if(mob) {
-                    var dmg = Formulas.dmg(self.weaponLevel, mob.armorLevel);
+                    var dmg = Formulas.classDmg(self.weaponLevel, self.armorLevel, self.playerClass, self.level, mob.armorLevel);
                     
                     if(dmg > 0) {
                         mob.receiveDamage(dmg, self.id);
                         self.server.handleMobHate(mob.id, self.id, dmg);
                         self.server.handleHurtEntity(mob, self, dmg);
+                    }
+                }
+            }
+            else if(action === Types.Messages.CLASS) {
+                var subAction = message[1];
+                if(subAction === "SKILL") {
+                    var skillIndex = message[2];
+                    var targetId = message[3];
+                    var mob = self.server.getEntityById(targetId);
+                    
+                    if(mob && self.canUseSkill(skillIndex)) {
+                        var dmg = Formulas.skillDamage(self.weaponLevel, self.armorLevel, self.playerClass, self.level, skillIndex);
+                        
+                        if(dmg > 0) {
+                            mob.receiveDamage(dmg, self.id);
+                            self.server.handleMobHate(mob.id, self.id, dmg);
+                            self.server.handleHurtEntity(mob, self, dmg);
+                            self.setSkillCooldown(skillIndex);
+                        }
                     }
                 }
             }
@@ -346,18 +389,83 @@ module.exports = Player = Character.extend({
         if(item) {
             log.debug(this.name + " equips " + Types.getKindAsString(item.kind));
             
-            if(Types.isArmor(item.kind)) {
-                this.equipArmor(item.kind);
-                this.updateHitPoints();
-                this.send(new Messages.HitPoints(this.maxHitPoints).serialize());
-            } else if(Types.isWeapon(item.kind)) {
-                this.equipWeapon(item.kind);
+            var canEquip = true;
+            var itemKind = item.kind;
+            
+            if(Types.isArmor(itemKind) && !Types.canEquipArmor(this.playerClass, itemKind)) {
+                canEquip = false;
+                this.send([Types.Messages.CHAT, 0, "你的职业无法装备此护甲！"]);
+            } else if(Types.isWeapon(itemKind) && !Types.canEquipWeapon(this.playerClass, itemKind)) {
+                canEquip = false;
+                this.send([Types.Messages.CHAT, 0, "你的职业无法装备此武器！"]);
+            }
+            
+            if(canEquip) {
+                if(Types.isArmor(itemKind)) {
+                    this.equipArmor(itemKind);
+                    this.updateHitPoints();
+                    this.send(new Messages.HitPoints(this.maxHitPoints).serialize());
+                } else if(Types.isWeapon(itemKind)) {
+                    this.equipWeapon(itemKind);
+                }
             }
         }
     },
     
     updateHitPoints: function() {
-        this.resetHitPoints(Formulas.hp(this.armorLevel));
+        var newMaxHp = Formulas.classHp(this.playerClass, this.level, this.armorLevel);
+        var hpPercent = this.hitPoints / this.maxHitPoints;
+        
+        this.resetHitPoints(newMaxHp);
+        
+        if(this.hasEnteredGame) {
+            this.hitPoints = Math.floor(newMaxHp * hpPercent);
+        }
+    },
+    
+    canUseSkill: function(skillIndex) {
+        var classProps = Types.getClassProperties(this.playerClass);
+        if(!classProps || !classProps.skills || !classProps.skills[skillIndex]) {
+            return false;
+        }
+        
+        var skill = classProps.skills[skillIndex];
+        var cooldown = this.skillCooldowns[skillIndex] || 0;
+        
+        return Date.now() > cooldown;
+    },
+    
+    setSkillCooldown: function(skillIndex) {
+        var classProps = Types.getClassProperties(this.playerClass);
+        if(classProps && classProps.skills && classProps.skills[skillIndex]) {
+            var skill = classProps.skills[skillIndex];
+            this.skillCooldowns[skillIndex] = Date.now() + skill.cooldown;
+        }
+    },
+    
+    addXp: function(amount, mobLevel) {
+        this.xp += amount;
+        var leveledUp = false;
+        
+        while(this.xp >= this.maxXp) {
+            this.xp -= this.maxXp;
+            this.level++;
+            this.maxXp = Formulas.xpForLevel(this.level);
+            leveledUp = true;
+            
+            var classProps = Types.getClassProperties(this.playerClass);
+            if(classProps) {
+                this.magicPower = classProps.baseMagicPower + (this.level - 1) * classProps.magicPowerPerLevel;
+            }
+        }
+        
+        if(leveledUp) {
+            this.updateHitPoints();
+            this.send([Types.Messages.HP, this.maxHitPoints]);
+            this.send([Types.Messages.CHAT, 0, "恭喜！你升级到了 " + this.level + " 级！"]);
+        }
+        
+        return leveledUp;
     },
     
     updatePosition: function() {

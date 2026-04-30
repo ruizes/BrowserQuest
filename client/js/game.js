@@ -609,10 +609,11 @@ function(InfoManager, BubbleManager, Renderer, Map, Animation, Sprite, AnimatedT
             }
         },
     
-        setServerOptions: function(host, port, username) {
+        setServerOptions: function(host, port, username, playerClass) {
             this.host = host;
             this.port = port;
             this.username = username;
+            this.playerClass = playerClass || "warrior";
         },
     
         loadAudio: function() {
@@ -742,6 +743,7 @@ function(InfoManager, BubbleManager, Renderer, Map, Animation, Sprite, AnimatedT
                 log.info("Starting client/server handshake");
                 
                 self.player.name = self.username;
+                self.player.playerClass = self.playerClass || "warrior";
                 self.started = true;
             
                 self.sendHello(self.player);
@@ -2238,6 +2240,7 @@ function(InfoManager, BubbleManager, Renderer, Map, Animation, Sprite, AnimatedT
             this.initRenderingGrid();
 
             this.player = new Warrior("player", this.username);
+            this.player.playerClass = this.playerClass || "warrior";
             this.initPlayer();
         
             this.started = true;
