@@ -685,12 +685,25 @@ footer, header, hgroup, menu, nav, section {
 	    /*GUI Bar*/
 		#bar-container {height:34px;top:-2px;background-size:960px;}
 
-		#healthbar {height:26px;background-position:0 -34px;width:204px;top:6px;background-size:960px;z-index:20;}
+		#healthbar {height:26px;background-position:0 -34px;width:136px;top:6px;background-size:960px;z-index:20;}
 		#hitpoints {width:0px;height:22px;top:8px;left:22px;z-index:10;position:absolute;}
+		
+		#manabar {height:26px;background-position:-136px -34px;width:68px;top:6px;left:136px;background-size:960px;z-index:20;}
+		#mana {width:0px;height:22px;top:8px;left:139px;z-index:10;position:absolute;}
+		
+		#expbar {height:26px;background-position:-204px -34px;width:68px;top:6px;left:204px;background-size:960px;z-index:20;}
+		#experience {width:0px;height:22px;top:8px;left:207px;z-index:10;position:absolute;}
+		
+		#level-display {font-size:16px;left:280px;top:8px;}
 
         #armor, #weapon {width:32px;height:32px;position:absolute;background-size:192px;background-position:-64px;}
-        #weapon {left:208px;top:2px;}
-        #armor {left:242px;top:2px;}
+        #weapon {left:320px;top:2px;}
+        #armor {left:357px;top:2px;}
+        
+        #skills-container {left:395px;top:5px;}
+        .skill-slot {width:26px;height:26px;position:relative;float:left;margin-right:4px;}
+        .skill-slot .skill-key {position:absolute;top:2px;right:4px;font-family:'GraphicPixel';font-size:9px;color:#aaa;}
+        .skill-slot .skill-cooldown {position:absolute;bottom:0;left:0;width:100%;background:rgba(0,0,0,0.7);font-family:'GraphicPixel';font-size:11px;color:#fff;text-align:center;}
 
         #notifications {width:392px;margin-left:-196px;font-size:16px;color:#eee;top:2px;height:30px;}
         #notifications div.top {top:-30px;}
@@ -846,12 +859,25 @@ footer, header, hgroup, menu, nav, section {
 	    /*GUI Bar*/
 		#bar-container {height:34px;top:-2px;background-size:960px;}
 
-		#healthbar {height:26px;background-position:0 -34px;width:204px;top:6px;background-size:960px;z-index:20;}
+		#healthbar {height:26px;background-position:0 -34px;width:136px;top:6px;background-size:960px;z-index:20;}
 		#hitpoints {width:0px;height:22px;top:8px;left:22px;z-index:10;position:absolute;}
+		
+		#manabar {height:26px;background-position:-136px -34px;width:68px;top:6px;left:136px;background-size:960px;z-index:20;}
+		#mana {width:0px;height:22px;top:8px;left:139px;z-index:10;position:absolute;}
+		
+		#expbar {height:26px;background-position:-204px -34px;width:68px;top:6px;left:204px;background-size:960px;z-index:20;}
+		#experience {width:0px;height:22px;top:8px;left:207px;z-index:10;position:absolute;}
+		
+		#level-display {font-size:16px;left:280px;top:8px;}
 
         #armor, #weapon {width:32px;height:32px;position:absolute;background-size:192px;background-position:-64px;}
-        #weapon {left:208px;top:2px;}
-        #armor {left:242px;top:2px;}
+        #weapon {left:320px;top:2px;}
+        #armor {left:357px;top:2px;}
+        
+        #skills-container {left:395px;top:5px;}
+        .skill-slot {width:26px;height:26px;position:relative;float:left;margin-right:4px;}
+        .skill-slot .skill-key {position:absolute;top:2px;right:4px;font-family:'GraphicPixel';font-size:9px;color:#aaa;}
+        .skill-slot .skill-cooldown {position:absolute;bottom:0;left:0;width:100%;background:rgba(0,0,0,0.7);font-family:'GraphicPixel';font-size:11px;color:#fff;text-align:center;}
 
         #notifications {width:392px;margin-left:-196px;font-size:16px;color:#eee;top:2px;height:30px;}
         #notifications div.top {top:-30px;}
@@ -1005,12 +1031,27 @@ footer, header, hgroup, menu, nav, section {
 	    /*GUI Bar*/
 	    #bar-container {height:17px;top:-1px;background-size:480px;}
 
-		#healthbar {height:13px;background-position:0 -17px;width:102px;top:3px;background-size:480px;z-index:20;}
+		#healthbar {height:13px;background-position:0 -17px;width:85px;top:3px;background-size:480px;z-index:20;}
 		#hitpoints {width:0px;height:11px;top:4px;left:11px;z-index:10;position:absolute;}
+		
+		#manabar {height:13px;background:#224488;width:50px;top:3px;left:85px;z-index:20;}
+		#mana {width:0px;height:11px;top:4px;left:87px;z-index:10;position:absolute;background:#3090ff;}
+		
+		#expbar {height:13px;background:#444422;width:50px;top:3px;left:135px;z-index:20;}
+		#experience {width:0px;height:11px;top:4px;left:137px;z-index:10;position:absolute;background:#f0c040;}
+		
+		#level-display {font-size:10px;left:188px;top:4px;}
 
         #armor, #weapon {width:16px;height:16px;position:absolute;background-size:96px;background-position:-32px;}
-        #weapon {left:104px;top:1px;}
-        #armor {left:121px;top:1px;}
+        #weapon {left:220px;top:1px;}
+        #armor {left:237px;top:1px;}
+        
+        #skills-container {left:258px;top:2px;}
+        .skill-slot {width:14px;height:14px;position:relative;float:left;margin-right:2px;border-width:1px;opacity:0.5;}
+        .skill-slot.unlocked {opacity:1;}
+        #skill-fireball, #skill-icebolt {background-size:12px;}
+        .skill-slot .skill-key {position:absolute;top:0px;right:1px;font-family:'GraphicPixel';font-size:8px;color:#aaa;}
+        .skill-slot .skill-cooldown {position:absolute;bottom:0;left:0;width:100%;background:rgba(0,0,0,0.7);font-family:'GraphicPixel';font-size:8px;color:#fff;text-align:center;}
 
         #notifications {width:196px;margin-left:-98px;font-size:10px;color:#eee;top:2px;height:15px;}
         #notifications div.top {top:-15px;}
@@ -1165,30 +1206,43 @@ footer, header, hgroup, menu, nav, section {
 		/*GUI Bar*/
 		#bar-container {height:34px;top:-2px;background-size:960px;background-position:0 -96px;}
 
-		#healthbar {height:26px;background-position:0 -34px;width:204px;top:6px;background-size:960px;z-index:20;}
+		#healthbar {height:26px;background-position:0 -34px;width:90px;top:6px;background-size:960px;z-index:20;}
 		#hitpoints {width:0px;height:22px;top:8px;left:22px;z-index:10;position:absolute;}
+		
+		#manabar {height:26px;background-position:-90px -34px;width:35px;top:6px;left:90px;background-size:960px;z-index:20;}
+		#mana {width:0px;height:22px;top:8px;left:93px;z-index:10;position:absolute;}
+		
+		#expbar {height:26px;background-position:-125px -34px;width:35px;top:6px;left:125px;background-size:960px;z-index:20;}
+		#experience {width:0px;height:22px;top:8px;left:128px;z-index:10;position:absolute;}
+		
+		#level-display {font-size:12px;left:165px;top:10px;}
 
-        #armor, #weapon {width:32px;height:32px;position:absolute;background-size:192px;background-position:-64px;}
-        #weapon {left:208px;top:2px;}
-        #armor {left:242px;top:2px;}
+        #armor, #weapon {width:24px;height:24px;position:absolute;background-size:192px;background-position:-64px;}
+        #weapon {left:195px;top:5px;}
+        #armor {left:222px;top:5px;}
+        
+        #skills-container {left:250px;top:7px;}
+        .skill-slot {width:20px;height:20px;position:relative;float:left;margin-right:3px;}
+        .skill-slot .skill-key {position:absolute;top:1px;right:3px;font-family:'GraphicPixel';font-size:8px;color:#aaa;}
+        .skill-slot .skill-cooldown {position:absolute;bottom:0;left:0;width:100%;background:rgba(0,0,0,0.7);font-family:'GraphicPixel';font-size:9px;color:#fff;text-align:center;}
 
         #notifications {display:none;}
 
-        #playercount {font-size:20px;left:270px;top:10px;width:114px;text-align:center;}
+        #playercount {font-size:16px;left:295px;top:10px;width:60px;text-align:center;}
         #playercount span {display:none;}
         #playercount span.count {display:inline;}
 
         .barbutton {background-size:960px;height:30px;width:28px;}
-        #chatbutton {background-position:-204px -34px;top:2px;left:360px;}
+        #chatbutton {background-position:-204px -34px;top:2px;left:355px;}
         #chatbutton:hover {background-position:-232px -34px;}
         #chatbutton.active {background-position:-260px -34px;}
-        #achievementsbutton {background-position:-288px -34px;top:2px;left:390px;}
+        #achievementsbutton {background-position:-288px -34px;top:2px;left:385px;}
         #achievementsbutton:hover, #achievementsbutton.blink {background-position:-316px -34px;}
         #achievementsbutton.active {background-position:-344px -34px;}
-        #helpbutton {background-position:-372px -34px;top:2px;left:420px;}
+        #helpbutton {background-position:-372px -34px;top:2px;left:415px;}
         #helpbutton:hover {background-position:-400px -34px;}
         #helpbutton.active {background-position:-428px -34px;}
-        #mutebutton {background-position:-456px -34px;top:2px;left:450px;}
+        #mutebutton {background-position:-456px -34px;top:2px;left:445px;}
         #mutebutton:hover {background-position:-484px -34px;}
         #mutebutton.active {background-position:-512px -34px;}
 
