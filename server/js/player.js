@@ -8,6 +8,22 @@ var cls = require("./lib/class"),
     check = require("./format").check,
     Types = require("../../shared/js/gametypes");
 
+var MobLevels = {
+    rat: 1,
+    bat: 2,
+    crab: 2,
+    goblin: 3,
+    skeleton: 4,
+    snake: 4,
+    wizard: 5,
+    ogre: 5,
+    skeleton2: 6,
+    eye: 6,
+    spectre: 7,
+    deathknight: 8,
+    boss: 10
+};
+
 module.exports = Player = Character.extend({
     init: function(connection, worldServer) {
         var self = this;
@@ -56,13 +72,33 @@ module.exports = Player = Character.extend({
                 self.equipArmor(message[2]);
                 self.equipWeapon(message[3]);
                 self.orientation = Utils.randomOrientation();
+                
+                // Initialize level system
+                self.setLevel(1);
+                self.experience = 0;
+                self.skills = [];
+                self.skillCooldowns = {};
+                
                 self.updateHitPoints();
                 self.updatePosition();
                 
                 self.server.addPlayer(self);
                 self.server.enter_callback(self);
 
-                self.send([Types.Messages.WELCOME, self.id, self.name, self.x, self.y, self.hitPoints]);
+                // Send welcome message with level info
+                self.send([
+                    Types.Messages.WELCOME, 
+                    self.id, 
+                    self.name, 
+                    self.x, 
+                    self.y, 
+                    self.hitPoints, 
+                    self.getLevel(), 
+                    self.getExperience(),
+                    self.getExpForNextLevel(),
+                    self.getMana(),
+                    self.getMaxMana()
+                ]);
                 self.hasEnteredGame = true;
                 self.isDead = false;
             }
@@ -125,12 +161,18 @@ module.exports = Player = Character.extend({
             else if(action === Types.Messages.HIT) {
                 var mob = self.server.getEntityById(message[1]);
                 if(mob) {
-                    var dmg = Formulas.dmg(self.weaponLevel, mob.armorLevel);
+                    var attackBonus = Formulas.attackBonus(self.getLevel());
+                    var dmg = Formulas.dmg(self.weaponLevel + attackBonus, mob.armorLevel);
                     
                     if(dmg > 0) {
                         mob.receiveDamage(dmg, self.id);
                         self.server.handleMobHate(mob.id, self.id, dmg);
                         self.server.handleHurtEntity(mob, self, dmg);
+                        
+                        // Check if mob is dead
+                        if(mob.hitPoints <= 0) {
+                            self.giveExperience(mob);
+                        }
                     }
                 }
             }
@@ -215,6 +257,15 @@ module.exports = Player = Character.extend({
                     self.lastCheckpoint = checkpoint;
                 }
             }
+            else if(action === Types.Messages.SKILL_USE) {
+                var skillKind = message[1];
+                var targetId = message[2];
+                self.handleSkillUse(skillKind, targetId);
+            }
+            else if(action === Types.Messages.SKILL_LEARN) {
+                var skillKind = message[1];
+                self.handleSkillLearn(skillKind);
+            }
             else {
                 if(self.message_callback) {
                     self.message_callback(message);
@@ -251,7 +302,7 @@ module.exports = Player = Character.extend({
     
     getState: function() {
         var basestate = this._getBaseState(),
-            state = [this.name, this.orientation, this.armor, this.weapon];
+            state = [this.name, this.orientation, this.armor, this.weapon, this.getLevel()];
 
         if(this.target) {
             state.push(this.target);
@@ -357,7 +408,7 @@ module.exports = Player = Character.extend({
     },
     
     updateHitPoints: function() {
-        this.resetHitPoints(Formulas.hp(this.armorLevel));
+        this.resetHitPoints(Formulas.hpForLevel(this.getLevel(), this.armorLevel));
     },
     
     updatePosition: function() {
@@ -379,5 +430,116 @@ module.exports = Player = Character.extend({
     timeout: function() {
         this.connection.sendUTF8("timeout");
         this.connection.close("Player was idle for too long");
+    },
+    
+    getMobLevel: function(mobKind) {
+        var kindStr = Types.getKindAsString(mobKind);
+        return MobLevels[kindStr] || 1;
+    },
+    
+    giveExperience: function(mob) {
+        var mobLevel = this.getMobLevel(mob.kind);
+        var expGain = Formulas.expFromMob(mobLevel, this.getLevel());
+        var leveledUp = this.addExperience(expGain);
+        
+        // Send EXP update to client
+        this.send([
+            Types.Messages.EXP_UPDATE, 
+            this.getExperience(), 
+            this.getExpForNextLevel()
+        ]);
+        
+        if(leveledUp) {
+            this.handleLevelUp();
+        }
+    },
+    
+    handleLevelUp: function() {
+        // Update HP and mana on level up
+        this.updateHitPoints();
+        this.hitPoints = this.maxHitPoints;
+        this.updateMana();
+        
+        // Send LEVEL_UP message
+        this.send([
+            Types.Messages.LEVEL_UP, 
+            this.getLevel(), 
+            this.maxHitPoints, 
+            this.getMana(), 
+            this.getMaxMana()
+        ]);
+        
+        // Check for auto-learn skills
+        this.checkAutoLearnSkills();
+        
+        // Broadcast to zone
+        this.broadcastToZone(new Messages.LevelUp(this), false);
+    },
+    
+    checkAutoLearnSkills: function() {
+        var currentLevel = this.getLevel();
+        var allSkills = [Types.Skills.FIREBALL, Types.Skills.ICEBOLT];
+        
+        for(var i = 0; i < allSkills.length; i++) {
+            var skillKind = allSkills[i];
+            var requiredLevel = Types.getSkillRequiredLevel(skillKind);
+            if(currentLevel >= requiredLevel && !this.hasSkill(skillKind)) {
+                this.learnSkill(skillKind);
+                this.send([Types.Messages.SKILL_LEARN, skillKind]);
+            }
+        }
+    },
+    
+    handleSkillUse: function(skillKind, targetId) {
+        if(!this.hasSkill(skillKind)) {
+            return;
+        }
+        
+        if(!this.canUseSkill(skillKind)) {
+            return;
+        }
+        
+        var target = this.server.getEntityById(targetId);
+        if(!target || !Types.isMob(target.kind)) {
+            return;
+        }
+        
+        // Check if target is in range
+        if(!this.isNear(target, 3)) {
+            return;
+        }
+        
+        // Use the skill
+        if(this.useSkill(skillKind)) {
+            var dmg = Formulas.skillDamage(skillKind, this.getLevel(), target.armorLevel);
+            
+            if(dmg > 0) {
+                target.receiveDamage(dmg, this.id);
+                this.server.handleMobHate(target.id, this.id, dmg);
+                this.server.handleHurtEntity(target, this, dmg);
+                
+                // Check if target is dead
+                if(target.hitPoints <= 0) {
+                    this.giveExperience(target);
+                }
+            }
+            
+            // Send skill use broadcast and cooldown info
+            this.broadcastToZone(new Messages.SkillUse(this, target, skillKind, dmg), false);
+            this.send([
+                Types.Messages.SKILL_COOLDOWN, 
+                skillKind, 
+                Types.getSkillCooldown(skillKind),
+                this.getMana(),
+                this.getMaxMana()
+            ]);
+        }
+    },
+    
+    handleSkillLearn: function(skillKind) {
+        var requiredLevel = Types.getSkillRequiredLevel(skillKind);
+        if(this.getLevel() >= requiredLevel && this.learnSkill(skillKind)) {
+            this.send([Types.Messages.SKILL_LEARN, skillKind]);
+        }
     }
 });

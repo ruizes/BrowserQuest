@@ -151,6 +151,83 @@ define(['jquery', 'storage'], function($, Storage) {
 
         	this.game.onPlayerHurt(this.blinkHealthBar.bind(this));
         },
+        
+        initManaBar: function() {
+            var scale = this.game.renderer.getScaleFactor(),
+                manaMaxWidth = $("#manabar").width() - (12 * scale);
+
+        	this.game.onPlayerManaChange(function(mana, maxMana) {
+        	    var barWidth = Math.round((manaMaxWidth / maxMana) * (mana > 0 ? mana : 0));
+        	    $("#mana").css('width', barWidth + "px");
+        	});
+        },
+        
+        initExpBar: function() {
+            var scale = this.game.renderer.getScaleFactor(),
+                expMaxWidth = $("#expbar").width() - (12 * scale);
+
+        	this.game.onPlayerExpChange(function(exp, expToNext, level) {
+        	    var barWidth = Math.round((expMaxWidth / expToNext) * (exp > 0 ? exp : 0));
+        	    $("#experience").css('width', barWidth + "px");
+        	    $("#level-text").text("Lv. " + level);
+        	});
+        },
+        
+        initSkillBar: function() {
+            var self = this;
+            
+            $(".skill-slot").click(function() {
+                var skillName = $(this).data("skill");
+                var skillKind = Types.getSkillKindFromString(skillName);
+                
+                if(skillKind && self.game.player && self.game.player.hasSkill(skillKind)) {
+                    var target = self.game.player.target;
+                    if(target && Types.isMob(target.kind)) {
+                        self.game.useSkill(skillKind, target);
+                    }
+                }
+            });
+            
+            $(document).keydown(function(e) {
+                if(self.game.started) {
+                    var skillName = null;
+                    if(e.key === "1" || e.keyCode === 49) {
+                        skillName = "fireball";
+                    } else if(e.key === "2" || e.keyCode === 50) {
+                        skillName = "icebolt";
+                    }
+                    
+                    if(skillName) {
+                        var skillKind = Types.getSkillKindFromString(skillName);
+                        if(skillKind && self.game.player && self.game.player.hasSkill(skillKind)) {
+                            var target = self.game.player.target;
+                            if(target && Types.isMob(target.kind)) {
+                                self.game.useSkill(skillKind, target);
+                            }
+                        }
+                    }
+                }
+            });
+            
+            this.updateSkillSlots();
+        },
+        
+        updateSkillSlots: function() {
+            var self = this;
+            var allSkills = [Types.Skills.FIREBALL, Types.Skills.ICEBOLT];
+            
+            for(var i = 0; i < allSkills.length; i++) {
+                var skillKind = allSkills[i];
+                var skillName = Types.getSkillName(skillKind);
+                var $slot = $("#skill-" + skillName);
+                
+                if(this.game.player && this.game.player.hasSkill(skillKind)) {
+                    $slot.addClass("unlocked");
+                } else {
+                    $slot.removeClass("unlocked");
+                }
+            }
+        },
 
         blinkHealthBar: function() {
             var $hitpoints = $('#hitpoints');
