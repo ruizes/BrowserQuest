@@ -242,6 +242,31 @@ Mozilla presents an HTML5 mini-MMORPG by Little Workshop http://www.littleworksh
 		                <div id="next"></div>
 		            </nav>
 		        </article>
+		        <article id="shop" class="page1 clickable">
+		            <div class="close"></div>
+		            <div id="shop-header">
+		                <h1 class="stroke">Shop</h1>
+		                <div id="gold-display" class="stroke">
+		                    <span id="gold-icon"></span>
+		                    <span id="gold-amount">0</span>
+		                </div>
+		            </div>
+		            <div id="shop-tabs">
+		                <div class="shop-tab active" data-category="weapons">Weapons</div>
+		                <div class="shop-tab" data-category="armors">Armors</div>
+		                <div class="shop-tab" data-category="shoes">Shoes</div>
+		                <div class="shop-tab" data-category="skins">Skins</div>
+		                <div class="shop-tab" data-category="inventory">Inventory</div>
+		            </div>
+		            <div id="shop-wrapper">
+		                <div id="shop-items">
+        		        </div>
+    		        </div>
+		            <nav class="clickable">
+		                <div id="shop-previous"></div>
+		                <div id="shop-next"></div>
+		            </nav>
+		        </article>
     			<div id="canvas">
     				<canvas id="background"></canvas>
     				<canvas id="entities"></canvas>
@@ -263,6 +288,17 @@ Mozilla presents an HTML5 mini-MMORPG by Little Workshop http://www.littleworksh
 					</div>
 					<div id="hitpoints">
 					</div>
+					<div id="manabar">
+					</div>
+					<div id="mana">
+					</div>
+					<div id="expbar">
+					</div>
+					<div id="experience">
+					</div>
+					<div id="level-display" class="stroke">
+					    <span id="level-text">Lv. 1</span>
+					</div>
 					<div id="weapon"></div>
 					<div id="armor"></div>
 					<div id="notifications">
@@ -276,9 +312,20 @@ Mozilla presents an HTML5 mini-MMORPG by Little Workshop http://www.littleworksh
                     </div>
                     <div id="barbuttons">
                         <div id="chatbutton" class="barbutton clickable"></div>
+                        <div id="shopbutton" class="barbutton clickable"></div>
                         <div id="achievementsbutton" class="barbutton clickable"></div>
                         <div id="helpbutton" class="barbutton clickable"></div>
                         <div id="mutebutton" class="barbutton clickable active"></div>
+                    </div>
+                    <div id="skills-container">
+                        <div id="skill-fireball" class="skill-slot clickable" data-skill="fireball">
+                            <span class="skill-key">1</span>
+                            <span class="skill-cooldown"></span>
+                        </div>
+                        <div id="skill-icebolt" class="skill-slot clickable" data-skill="icebolt">
+                            <span class="skill-key">2</span>
+                            <span class="skill-cooldown"></span>
+                        </div>
                     </div>
     			</div>
 				<div id="chatbox">

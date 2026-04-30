@@ -19,6 +19,19 @@ define(['character', 'exceptions'], function(Character, Exceptions) {
             // modes
             this.isLootMoving = false;
             this.isSwitchingWeapon = true;
+            
+            // Level system
+            this.level = 1;
+            this.experience = 0;
+            this.expToNextLevel = 100;
+            
+            // Mana system
+            this.mana = 50;
+            this.maxMana = 50;
+            
+            // Skills
+            this.skills = [];
+            this.skillCooldowns = {};
         },
     
         loot: function(item) {
@@ -211,6 +224,115 @@ define(['character', 'exceptions'], function(Character, Exceptions) {
             if(this.invincibleTimeout) {
                 clearTimeout(this.invincibleTimeout);
             }
+        },
+        
+        setLevel: function(level) {
+            this.level = Math.min(level, this.MAX_LEVEL);
+        },
+        
+        getLevel: function() {
+            return this.level;
+        },
+        
+        setExperience: function(exp) {
+            this.experience = exp;
+        },
+        
+        getExperience: function() {
+            return this.experience;
+        },
+        
+        setExpToNextLevel: function(exp) {
+            this.expToNextLevel = exp;
+        },
+        
+        getExpToNextLevel: function() {
+            return this.expToNextLevel;
+        },
+        
+        setMana: function(mana) {
+            this.mana = Math.max(0, Math.min(mana, this.maxMana));
+        },
+        
+        getMana: function() {
+            return this.mana;
+        },
+        
+        setMaxMana: function(maxMana) {
+            this.maxMana = maxMana;
+        },
+        
+        getMaxMana: function() {
+            return this.maxMana;
+        },
+        
+        hasSkill: function(skillKind) {
+            return this.skills.indexOf(skillKind) >= 0;
+        },
+        
+        learnSkill: function(skillKind) {
+            if(!this.hasSkill(skillKind)) {
+                this.skills.push(skillKind);
+                this.skillCooldowns[skillKind] = 0;
+                return true;
+            }
+            return false;
+        },
+        
+        canUseSkill: function(skillKind) {
+            if(!this.hasSkill(skillKind)) {
+                return false;
+            }
+            
+            var manaCost = Types.getSkillManaCost(skillKind);
+            if(this.mana < manaCost) {
+                return false;
+            }
+            
+            var now = Date.now();
+            if(this.skillCooldowns[skillKind] && now < this.skillCooldowns[skillKind]) {
+                return false;
+            }
+            
+            return true;
+        },
+        
+        useSkill: function(skillKind) {
+            if(!this.canUseSkill(skillKind)) {
+                return false;
+            }
+            
+            var manaCost = Types.getSkillManaCost(skillKind);
+            this.mana -= manaCost;
+            
+            var cooldown = Types.getSkillCooldown(skillKind);
+            this.skillCooldowns[skillKind] = Date.now() + cooldown;
+            
+            return true;
+        },
+        
+        getSkillCooldownRemaining: function(skillKind) {
+            var now = Date.now();
+            if(this.skillCooldowns[skillKind] && now < this.skillCooldowns[skillKind]) {
+                return this.skillCooldowns[skillKind] - now;
+            }
+            return 0;
+        },
+        
+        onLevelUp: function(callback) {
+            this.levelup_callback = callback;
+        },
+        
+        onExpChange: function(callback) {
+            this.expchange_callback = callback;
+        },
+        
+        onManaChange: function(callback) {
+            this.manachange_callback = callback;
+        },
+        
+        onSkillLearn: function(callback) {
+            this.skilllearn_callback = callback;
         }
     });
 
